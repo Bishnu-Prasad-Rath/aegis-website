@@ -22,3 +22,22 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local tooling & build caches
+*.tsbuildinfo
+.aegis/
+.agents/
+.claude/
+
+
+# Local tooling & build caches
+*.tsbuildinfo
+.aegis/
+.agents/
+.claude/
+
+
+*.tsbuildinfo
+.aegis/
+.agents/
+.claude/
