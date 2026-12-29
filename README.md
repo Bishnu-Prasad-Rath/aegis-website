@@ -1,34 +1,30 @@
-# AEGIS Frontend
+<div align="center">
+  <h1>AEGIS Terminal — Website &amp; Documentation</h1>
+  <p>
+    Official marketing site and documentation hub for <strong>AEGIS Terminal</strong> — a native Rust &amp; Tauri v2 developer workspace.
+  </p>
+  <p>
+    <a href="https://aegis-website-bay.vercel.app"><strong>Live Site</strong></a> ·
+    <a href="https://aegis-website-bay.vercel.app/docs"><strong>Documentation</strong></a> ·
+    <a href="https://github.com/Bishnu-Prasad-Rath/AEGIS-releases/releases/latest"><strong>Latest Release</strong></a>
+  </p>
+</div>
 
-Official marketing and documentation website for **AEGIS Terminal** — an independent, native developer environment built with Rust and Tauri v2.
+<br />
 
-## Stack
+![AEGIS Terminal Workspace Preview](./public/screenshots/hero.webp)
 
-- **Framework:** React 19 + TypeScript + Vite 8
-- **Styling:** Tailwind CSS with semantic RGB theme tokens (`src/design-system/tokens.css`, Dark & Light modes)
-- **Motion & Scrolling:** Framer Motion (`LazyMotion`) and native CSS smooth scrolling (`prefers-reduced-motion` aware)
+## Overview
+
+This repository contains the static-prerendered frontend, interactive download resolver, and 13 MDX guides for AEGIS Terminal.
+
+- **Stack:** React 19, TypeScript, Vite 8, Tailwind CSS, Framer Motion (`LazyMotion`)
 - **Documentation:** 13 MDX guides (`@mdx-js/rollup`, `remark-gfm`, `rehype-pretty-code` + Shiki)
-- **SSG & SEO/AEO/GEO:** Static SSR prerendering (`src/entry-server.tsx`, `scripts/prerender.mjs`) generating `sitemap.xml`, `robots.txt`, `llms.txt`, and `llms-full.txt`
+- **Prerendering &amp; SEO/AEO:** Static SSR build (`scripts/prerender.mjs`) generating 16 static routes, image `sitemap.xml`, `robots.txt`, `llms.txt`, and `llms-full.txt`
+- **1-Click Release Resolver:** Live cross-platform installer links (Windows `.exe`/`.msi`, macOS `.dmg`, Linux `.AppImage`/`.deb`/`.rpm`) synced from [`AEGIS-releases`](https://github.com/Bishnu-Prasad-Rath/AEGIS-releases)
 
-## Development
+## Local Development
 
 ```bash
 pnpm install
 pnpm dev
-```
-
-## Verification
-
-```bash
-pnpm lint
-pnpm build
-pnpm preview
-```
-
-## Structure
-
-- `src/pages/` — Route entry points (`Home`, `Docs`, `NotFound`)
-- `src/sections/` — 8-section homepage (`Hero`, `Differentiators`, `GitShowcase`, `ObservatoryShowcase`, `Studio3DShowcase`, `Capabilities`, `TechnicalFAQ`, `FinalCTA`)
-- `src/docs/` — Documentation layout, sidebar, search modal, table of contents, and MDX component renderers
-- `src/content/docs/` — 13 MDX documentation guides indexed by `src/docs/config/navigation.ts`
-- `src/hooks/useLatestRelease.ts` & `src/data/release.ts` — Live GitHub release resolver for [`Bishnu-Prasad-Rath/AEGIS-releases`](https://github.com/Bishnu-Prasad-Rath/AEGIS-releases)
