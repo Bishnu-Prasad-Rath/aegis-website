@@ -1,0 +1,81 @@
+export const meta = {
+  title: 'WebGL2 Terminal, Multi-Shell & GPU Control',
+  description:
+    'Run PowerShell, CMD, Zsh, Bash, or WSL sessions with hardware-accelerated WebGL2 glyph rendering, Windows ANGLE D3D11 GPU selection, scrollback tuning, and KEY=VALUE environment injection.',
+  category: 'features',
+};
+
+AEGIS renders terminal output using **xterm.js with a WebGL2 glyph atlas**, backed directly by native OS PTY / ConPTY channels in Rust for crisp fonts and zero-flicker resize. Use **Settings → General → Terminal** whenever you need to switch default shells, bind a discrete or integrated GPU on Windows laptops, or inject `KEY=VALUE` environment variables across sessions.
+
+<DocImage
+  src="/docs/settings-general.webp"
+  alt="AEGIS General settings showing Zoom, Explorer & Startup options, Hardware-accelerated WebGL toggle, GPU render adapter selector, and Integrated terminal shell"
+  caption="General settings with Hardware-accelerated WebGL toggle, GPU adapter selection, and shell configuration."
+/>
+
+## Opening and Switching Shells
+
+- **Open or toggle terminal pane:** Press <Kbd>Ctrl</Kbd>+<Kbd>{'`'}</Kbd> (or select **New integrated terminal** from the Command Palette).
+- **Switch active shell:** Press <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>S</Kbd> to switch shells quickly, or set your default shell persistently under **Settings (<Kbd>Ctrl</Kbd>+<Kbd>,</Kbd>) → General → Integrated terminal shell**.
+- **Supported shells:**
+  - **Windows:** PowerShell (`pwsh` / `powershell.exe`), Command Prompt (`cmd.exe`), Git Bash, and automatic distro login shells when your active Space opens a **WSL** filesystem path.
+  - **macOS & Linux:** Your login `zsh`, `bash`, `fish`, or configured POSIX shell.
+
+## WebGL2 and GPU Adapter Selection
+
+On dual-GPU laptops (Windows hybrid graphics with both an integrated iGPU and a dedicated NVIDIA/AMD dGPU), WebView2 hardware drivers occasionally behave differently across adapters. AEGIS exposes explicit adapter control directly in Settings:
+
+<Steps>
+  <Step title="Open Terminal hardware settings">
+    Press <Kbd>Ctrl</Kbd>+<Kbd>,</Kbd> and stay on the **General** tab, then scroll to the **Terminal** section. Note the live detected GPU label shown on the right header (for example, `NVIDIA GeForce RTX 4050 Laptop GPU`).
+  </Step>
+  <Step title="Select a GPU render adapter">
+    Open **GPU render adapter** and choose:
+    - **`Auto (OS Default)`** — lets Windows pick the default WebView2 adapter.
+    - **`Dedicated dGPU`** — binds WebView2 ANGLE D3D11 directly to your discrete GPU for maximum WebGL2 throughput.
+    - **`Integrated iGPU`** — binds WebView2 ANGLE D3D11 to your integrated GPU for lower battery draw or to avoid discrete-driver sleep bugs.
+  </Step>
+  <Step title="Click Restart now to rebind WebView2">
+    GPU adapter selection applies at WebView2 initialization time. Whenever you change **GPU render adapter**, click **`Restart now`** when prompted so AEGIS restarts and rebinds ANGLE D3D11 cleanly to the selected GPU.
+  </Step>
+</Steps>
+
+## Typography, Scrollback, and Environment
+
+Customize terminal ergonomics in **Settings (<Kbd>Ctrl</Kbd>+<Kbd>,</Kbd>) → General**:
+
+| Option | Behavior | Notes |
+| --- | --- | --- |
+| **Font family** | Monospace or Nerd Font name | Matches installed fonts (e.g., `JetBrains Mono`, `Cascadia Code NF`) for Starship/Oh-My-Posh glyphs |
+| **Font weight & size** | Normal/Medium/Bold + `px` | Adjusts glyph density independently of editor code size |
+| **Cursor blinking** | Toggle (`On` / `Off`) | Off by default for lower idle GPU/CPU wakeups |
+| **Scrollback buffer** | `100–50000` lines | Sets per-tab terminal output history retained in memory |
+| **Custom environment variables** | Multi-line `KEY=VALUE` pairs | Automatically injected into every newly spawned terminal shell |
+
+<Callout type="tip">
+  If you set or edit **Custom environment variables** (such as `RUST_LOG=debug` or `NODE_ENV=development`), open a new terminal tab (<Kbd>Ctrl</Kbd>+<Kbd>{'`'}</Kbd>) so the updated environment applies to the new PTY process.
+</Callout>
+
+## Running Files and Localhost Servers
+
+AEGIS's integrated terminal pairs directly with the editor's [One-Click Code Runner](/docs/editor-and-lsp#one-click-code-runner-and-html-live-server):
+
+- **Live Dev & HTML Servers:** Launching a `package.json` `dev`/`start` script or standalone HTML file (`live-server` on `http://localhost:5500`) runs inside a dedicated PTY tab in your Space root so stdout, stack traces, and hot-reload output stay visible alongside your code.
+- **Clickable Localhost & Stack-Trace Links:** Hold <Kbd>Ctrl</Kbd>+<Kbd>Click</Kbd> on any `http://localhost:...` URL in terminal output to open it in your browser, or <Kbd>Ctrl</Kbd>+<Kbd>Click</Kbd> file paths and stack-trace `file:line:col` references to jump straight to that location in the editor.
+- **Clean Shutdown:** Press <Kbd>Ctrl</Kbd>+<Kbd>C</Kbd> inside the terminal (or close the terminal tab) to send `SIGINT` and terminate running servers cleanly before switching tasks.
+
+## Fixing Flicker or Blank Terminals
+
+If terminal tabs turn blank after waking from sleep, flicker under remote desktop / VM display drivers, or fail to render inside headless environments:
+
+<Steps>
+  <Step title="Disable Hardware-accelerated WebGL">
+    Open **Settings (<Kbd>Ctrl</Kbd>+<Kbd>,</Kbd>) → General → Terminal** and turn **Hardware-accelerated WebGL** **Off** so `xterm.js` falls back cleanly to software canvas rendering without driver artifacts.
+  </Step>
+  <Step title="Switch GPU render adapter on Windows">
+    If you want WebGL acceleration kept **On** on a hybrid laptop, switch **GPU render adapter** from `Auto` to **`Integrated iGPU`** (or **`Dedicated dGPU`**), then click **`Restart now`**.
+  </Step>
+  <Step title="Check shell binary and crash logs">
+    If a shell closes immediately with an empty prompt, verify **Integrated terminal shell** points to a valid shell on your system and check **Settings → About → View logs** for PTY spawn errors.
+  </Step>
+</Steps>

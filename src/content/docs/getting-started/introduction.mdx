@@ -1,0 +1,54 @@
+export const meta = {
+  title: 'Overview & Architecture',
+  description:
+    'Understand how AEGIS Terminal combines a Rust and Tauri v2 native backend with CodeMirror 6, a WebGL2 PTY terminal, libgit2 source control, and Observatory.',
+  category: 'getting-started',
+};
+
+AEGIS Terminal is a single native desktop workspace written in **Rust** and **Tauri v2** that unifies CodeMirror 6 editing, 16 managed language servers, a WebGL2 PTY terminal, `libgit2` source control, and Observatory benchmarking. Use it instead of separate Electron IDEs, Git GUIs, and CLI load scripts when you want predictable speed and low memory overhead across repositories.
+
+<DocImage
+  src="/screenshots/hero.webp"
+  alt="AEGIS Terminal workspace showing the sidebar, CodeMirror 6 editor, and WebGL2 terminal"
+  caption="AEGIS workspace with sidebar, CodeMirror 6 editor, and integrated WebGL2 terminal."
+/>
+
+## Runtime Architecture
+
+Rather than bundling multiple Chromium and Node.js processes per window, AEGIS delegates UI presentation to the operating system WebView (`WebView2` on Windows, `WebKit` on macOS and Linux) while keeping all heavy I/O inside an asynchronous **Rust + Tokio** runtime:
+
+| Subsystem | Implementation | Role in AEGIS |
+| --- | --- | --- |
+| **Core Backend** | Rust + Tokio + Tauri v2 | Asynchronous file I/O, typed IPC, process lifecycle, and OS integration |
+| **Code Editor** | CodeMirror 6 + JSON-RPC | Virtualized syntax editing, multi-cursor editing, diagnostic minimap, Vim keymaps, Unified Theme JSON, formatting, and one-click code runner |
+| **LSP Supervisor** | Managed Tokio Child Processes | Auto-discovers, traces paths for, and supervises 16 language servers |
+| **Integrated Terminal** | `xterm.js` WebGL2 + Native PTY / ConPTY | Hardware-accelerated glyph atlas with Windows ANGLE GPU adapter control |
+| **Source Control** | Native `libgit2` (`git2` crate) | Staging, range staging, metro-rail commit graph, and inline syntax diffs |
+| **Observatory** | Rust Telemetry Sampler + HTTP Load Engine | Real-time CPU/RAM/GPU metrics, Web Vitals inspection, and YAML/CSV load runs |
+| **3D Model Studio** | Lazy-loaded Three.js WebGPU + Spline | GLB/GLTF/OBJ/STL/FBX inspection, live deformed dimensions, 4-view AI blueprints, and Meshopt/WebP export |
+
+## Workspace Map
+
+Use the table below to jump directly to setup and troubleshooting steps for any subsystem:
+
+| Area | Guide | Covers |
+| --- | --- | --- |
+| **Setup & Updates** | [Installation & Auto-Updates](/docs/installation) | Windows/macOS/Linux packages, SmartScreen, Gatekeeper, in-app updates |
+| **Navigation** | [First Launch & Command Palette](/docs/first-launch) | UI anatomy, workspace roots, <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>P</Kbd> modes |
+| **Multi-Project Isolation** | [Spaces & Multi-Project Isolation](/docs/spaces) | Per-project tabs, working directories, and session restoration |
+| **Code & Language Servers** | [Editor, 16 Managed LSPs & Code Runner](/docs/editor-and-lsp) | 16 language servers, diagnostic minimap, code runner, `Set Path` overrides, and dead-LSP recovery |
+| **Shells & GPU Rendering** | [WebGL2 Terminal, Multi-Shell & GPU Control](/docs/terminal) | PowerShell/CMD/Zsh/Bash/WSL, ANGLE dGPU/iGPU binding, `KEY=VALUE` env |
+| **Git & Diffs** | [Source Control, Commit Graph & Inline Diffs](/docs/git-and-diff) | `Shift+Click` staging, metro commit graph, Commit Inspector |
+| **3D Asset Studio** | [3D Model Studio, Live Dimensions & AI Blueprints](/docs/studio-3d) | WebGPU/Three.js & Spline viewport, live dimensions, motion envelopes, 4-view blueprints |
+| **Hardware & Web Vitals** | [Hardware Telemetry & Web Vitals](/docs/observatory) | CPU/RAM/GPU gauges and automatic localhost port inspection |
+| **Benchmarking** | [Load Testing with aegis.yml & users.csv](/docs/load-testing) | Multi-phase YAML config, CSV variable injection, SLA thresholds |
+| **Appearance & Shortcuts** | [Themes, Unified JSON & Glassmorphism](/docs/customization) · [Keyboard Shortcuts](/docs/keyboard-shortcuts) | Unified Theme JSON Engine, wallpaper glassmorphism, custom keybindings |
+| **Errors & Support** | [Troubleshooting & Crash Recovery](/docs/troubleshooting) | Live logs, exporting diagnostics, WebGL/LSP/Git/YAML checklists |
+
+## Recovery and Diagnostics Model
+
+AEGIS runs **local-first with zero background telemetry**. Every subsystem exposes non-destructive recovery directly inside Settings (<Kbd>Ctrl</Kbd>+<Kbd>,</Kbd>):
+
+- **LSP failures:** Toggle a language server Off and On, bind custom binaries with **`Set Path`**, or inspect stderr logs in **Settings → About → View logs**.
+- **Terminal flicker or black panes:** Switch GPU adapter or disable WebGL acceleration in **Settings → General**.
+- **Bug reporting:** Click **Settings → About → Export diagnostics** to generate a single local report containing OS/GPU specs, LSP path traces, and recent crash logs before attaching it to an issue.

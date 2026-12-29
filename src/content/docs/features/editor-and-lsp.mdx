@@ -1,0 +1,207 @@
+export const meta = {
+  title: 'Editor, 16 Managed LSPs & Code Runner',
+  description:
+    'Configure CodeMirror 6, the diagnostic minimap, coalesced 1px diagnostics, and the one-click code runner, supervise all 16 built-in Language Servers, override binary paths with Set Path, and recover crashed LSP sessions.',
+  category: 'features',
+};
+
+AEGIS pairs **CodeMirror 6** editing with a built-in **Rust LSP Supervisor**. Rather than debugging opaque editor extensions when completions stop working, AEGIS traces every language server executable and required runtime explicitly in **Settings → LSP**.
+
+<DocImage
+  src="/docs/lsp-settings.webp"
+  alt="AEGIS LSP settings showing the Rust language server expanded with Server executable, Required runtimes, and Set Path overrides"
+  caption="Expanded LSP Path Tracer showing Server executable, required runtimes, and Set Path overrides."
+/>
+
+## Editor Configuration
+
+Open **Settings (<Kbd>Ctrl</Kbd>+<Kbd>,</Kbd>) → Editor** to customize editing behavior:
+
+| Setting | Options & Range | Purpose |
+| --- | --- | --- |
+| **Font family** | Local installed fonts or Google Fonts | Monospace family rendered in CodeMirror 6 |
+| **Font size** | Numeric (`px`) | Controls editor typography size (independent of terminal & UI zoom) |
+| **Extra bottom scroll lines** | `0–50` | Keeps blank space below the last line of code so editing near EOF stays centered |
+| **Vim mode** | Toggle (`On` / `Off`) | Enables normal, insert, visual modes and `:w` save inside CodeMirror 6 |
+| **Word wrap** | Toggle (`On` / `Off`) | Wraps long lines at the viewport width without inserting newline characters |
+| **Auto save + Delay** | Toggle + delay in `ms` | Automatically writes dirty buffers to disk after typing pauses |
+| **Format on save** | Toggle (`On` / `Off`) | Runs formatting automatically when saving via <Kbd>Ctrl</Kbd>+<Kbd>S</Kbd> or `:w` |
+| **Formatter** | `Language server`, `Prettier`, `rustfmt` | Chooses whether formatting delegates to the active LSP, Prettier, or `rustfmt` |
+| **Code minimap** | Toggle (`On` / `Off`) | Enables the right-side overview gutter with coalesced error/warning markers and hover previews |
+| **One-click Run button** | `Auto` / `Run Current File` | Executes the active script, launches project `dev`/`start` scripts, or starts HTML live reload in the terminal |
+
+## Diagnostic Minimap & Coalesced Diagnostics
+
+AEGIS keeps CodeMirror 6 visually calm while surfacing compiler and type errors instantaneously:
+
+- **Coalesced `1px` Hairline Underlines:** Diagnostics are debounced and deduplicated cleanly with razor-sharp `1px` hairline underlines rather than jagged squiggles that flicker while you type. Inline diagnostic text is hidden on your active cursor line so your caret and autocomplete popups remain unobstructed.
+- **Clamped Multi-Line Block Diagnostics:** Spans covering multi-line blocks clamp to their header line and show a `(lines A–B)` tooltip note, keeping hover inspection anchored cleanly to the cursor without hijacking symbols inside the body.
+- **Diagnostic Minimap:** The right-side overview rail maps errors and warnings across the entire file with hover previews and click-to-jump navigation.
+- **Go to Definition:** Press <Kbd>F12</Kbd> or <Kbd>Ctrl</Kbd>+<Kbd>Click</Kbd> on any symbol, `#include` directive, or relative import path to jump straight to its declaration.
+
+## One-Click Code Runner & HTML Live Server
+
+Run files or full-stack dev servers directly from the editor titlebar without typing repetitive shell commands:
+
+- **Auto Mode vs. Run Current File:** In **Auto** mode, AEGIS inspects your workspace—preferring `dev` or `start` scripts inside Node/Vite projects with a `package.json`—and runs standalone scripts (`Python`, `Rust`, `Go`, `C/C++`, `TypeScript`, `C#`, etc.) directly. Switch to **Run Current File** when you always want to execute only the active buffer.
+- **HTML Live Server:** Running a standalone `.html` or `.htm` file launches `live-server` on `http://localhost:5500` inside the integrated terminal, automatically reloading the browser when you save changes until you stop it with <Kbd>Ctrl</Kbd>+<Kbd>C</Kbd>.
+
+## All 16 Managed Language Servers
+
+AEGIS discovers, installs, and supervises 16 language toolchains out of the box over standard JSON-RPC stdio:
+
+| Language | Managed Server Binary | Typical Runtime Dependencies |
+| --- | --- | --- |
+| **TypeScript & JavaScript** | `typescript-language-server` | `node`, `npm` |
+| **Rust** | `rust-analyzer` | `rustc`, `cargo` |
+| **C / C++** | `clangd` | LLVM / system compiler toolchain |
+| **Python** | `pyright-langserver` | `node`, `python` |
+| **Go** | `gopls` | `go` |
+| **Java** | `jdtls` (Eclipse JDT Language Server) | `java`, `javac` (JDK 21+, `JAVA_HOME`) |
+| **C#** | `csharp-ls` (C# Language Server) | `.NET SDK` (`dotnet`) |
+| **HTML** | `vscode-html-language-server` | `node` |
+| **CSS** | `vscode-css-language-server` | `node` |
+| **JSON** | `vscode-json-language-server` | `node` |
+| **TOML** | `taplo` | Standalone Rust binary |
+| **YAML** | `yaml-language-server` | `node` |
+| **Tailwind CSS** | `tailwindcss-language-server` | `node` |
+| **Markdown** | `marksman` | Standalone binary |
+| **Bash / Shell** | `bash-language-server` | `node` |
+| **Dockerfile** | `docker-langserver` | `node` |
+
+## Understanding LSP Status Dots
+
+In **Settings (<Kbd>Ctrl</Kbd>+<Kbd>,</Kbd>) → LSP**, every language row displays a live health dot beside its name:
+
+| Status Dot | Meaning | Action Needed |
+| --- | --- | --- |
+| **Green** | Server executable and required runtimes are detected and ready | None — active automatically when matching files open |
+| **Amber** | Language server binary exists, but a required runtime/compiler (such as `node`, `cargo`, `rustc`, `python`, `java`, or `dotnet`) is missing from PATH | Expand the row (`>`), spot the warning icon under **Required runtimes & compilers**, and bind it via **`Set Path`** |
+| **Red** | Language server binary is not installed or could not be traced | Click **`Install`** to download into AEGIS's managed sandbox, or point **`Set Path`** to an existing binary |
+| **Grey** | Language server is disabled by the user | Flip the right-hand toggle switch **On** to re-enable |
+
+## First-Time LSP Setup
+
+<Steps>
+  <Step title="Open the LSP settings tab">
+    Press <Kbd>Ctrl</Kbd>+<Kbd>,</Kbd> and switch to the **LSP** tab.
+  </Step>
+  <Step title="Scan your system toolchains">
+    Click **`Re-scan`** in the top-right corner. AEGIS probes your OS `PATH`, standard toolchain directories (`~/.rustup`, `~/.cargo/bin`, `AppData/Roaming/npm`, Go `bin`), and AEGIS's managed sandbox.
+  </Step>
+  <Step title="One-click sandbox install for missing servers">
+    For any red server you work with, click **`Install`**. AEGIS downloads and isolates the server inside its own sandbox directory without polluting your global system `PATH`.
+  </Step>
+  <Step title="Confirm the green status indicator">
+    Wait for the status dot to turn **Green**. AEGIS immediately starts the language session for open matching files in your workspace.
+  </Step>
+</Steps>
+
+## Manually Setting a Binary or Runtime Path
+
+Version managers (`nvm`, `fnm`, `pyenv`, `rustup`) or virtualenvs often place toolchains outside the non-interactive desktop GUI `PATH`. Use **`Set Path`** to pin exact executables:
+
+<Steps>
+  <Step title="Expand the language card">
+    Click the chevron (`>`) beside any language row in **Settings → LSP**.
+  </Step>
+  <Step title="Inspect Server executable and Required runtimes">
+    Review both the **Server executable** card (e.g., `rust-analyzer`, `pyright-langserver`) and every item under **Required runtimes & compilers** (such as `node`, `rustc`, or `cargo`).
+  </Step>
+  <Step title="Bind a custom binary with Set Path">
+    Click **`Set Path`** beside the server or runtime and select the exact executable file on disk, such as:
+
+    - A project `.venv/bin/pyright-langserver`, `fnm` Node binary, or custom `rust-analyzer.exe`
+    - A specific JDK runtime (`JAVA_HOME/bin/java.exe`) or custom `jdtls.bat` / `jdtls` launcher script
+  </Step>
+  <Step title="Verify Custom status and auto-restart">
+    AEGIS tags that entry as **`Custom`**, persists the override across launches, and immediately restarts the language server using your chosen binary.
+  </Step>
+  <Step title="Revert or reveal anytime">
+    Click **`Auto`** beside an overridden entry to return to automatic discovery, or click the folder-reveal icon beside **`Set Path`** to inspect the binary location in Explorer / Finder.
+  </Step>
+</Steps>
+
+## Recovering a Dead or Frozen LSP
+
+If diagnostics freeze, hover tooltips stop loading, or the status bar indicator drops:
+
+<Steps>
+  <Step title="Quick Restart via toggle switch">
+    Open **Settings → LSP**, toggle that language's enable switch **Off**, wait a second, and toggle it back **On**. AEGIS cleanly kills any hung child process and spawns a fresh JSON-RPC session.
+  </Step>
+  <Step title="Fix missing runtimes on Amber cards">
+    Expand the affected card (`>`). If **Required runtimes & compilers** shows a warning triangle (for example `node` missing while running `typescript-language-server` or `yaml-language-server`), bind the runtime via **`Set Path`**.
+  </Step>
+  <Step title="Clean reinstall in the sandbox">
+    Click the **trash icon** on the language card to remove the cached installation, then click **`Install`** to fetch a fresh copy.
+
+  <Callout type="warning">
+    If a server binary lives globally on your operating system outside AEGIS's managed sandbox (for instance, installed via `rustup`, `npm -g`, or Homebrew), AEGIS displays a confirmation prompt before uninstalling it.
+  </Callout>
+  </Step>
+  <Step title="Inspect server stderr and path traces">
+    Open **Settings → About → View logs** to inspect recent stderr errors from crashed language servers, or click **`Export diagnostics`** to save full LSP trace details before opening a ticket.
+  </Step>
+</Steps>
+
+## Still Not Working? Deep Diagnostics
+
+If an LSP stays green or installed yet still produces zero diagnostics, fails to spawn, or reports path errors after following the recovery checklist above, check these six common edge cases:
+
+### 1. Green Dot, But Zero Diagnostics or Completions
+
+Language servers analyze project structure relative to the active Space root. Opening a single standalone file without a project root, or opening a parent directory containing multiple unrelated repositories, leaves language servers unable to locate dependencies or compiler configuration. Always bind the Space root directly to the repository folder containing your project manifest:
+
+| Language | Server | Required Project Files & Components at Space Root |
+| --- | --- | --- |
+| **Rust** | `rust-analyzer` | `Cargo.toml` at Space root plus `rustup component add rust-src` |
+| **TypeScript / JavaScript** | `typescript-language-server` | `tsconfig.json` or `jsconfig.json` plus installed `node_modules` |
+| **Python** | `pyright-langserver` | `pyproject.toml` or `pyrightconfig.json` pointing to your active `.venv` |
+| **C / C++** | `clangd` | `compile_commands.json` generated via `cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON` |
+| **Go** | `gopls` | `go.mod` at Space root |
+| **Java** | `jdtls` | `pom.xml` (Maven) or `build.gradle` / `build.gradle.kts` (Gradle) at Space root + JDK 21+ (`JAVA_HOME` or bound via **`Set Path`**). Standalone `.java` files also work; reinstalling or clearing stale workspace cache resolves stuck Java indexing. |
+| **C#** | `csharp-ls` | `.sln` or `*.csproj` at Space root + `.NET SDK` (`dotnet`) |
+
+### 2. Windows `Set Path` Trap (`.cmd` / `.exe` vs. Extensionless Shims)
+
+<Callout type="warning">
+  On Windows, global `npm` installs under `%APPDATA%\npm\` create **two** files per binary: an extensionless Unix shell script (`typescript-language-server`) and a Windows batch wrapper (`typescript-language-server.cmd`). Always pick the **`.exe`** or **`.cmd`** file when browsing with **`Set Path`**—selecting the extensionless shim causes Windows process spawn failures.
+</Callout>
+
+### 3. WSL vs. Windows Boundary Mismatch
+
+Opening a Linux/WSL project (`\\wsl$\...` or `/home/...`) while pinning **`Set Path`** to a Windows `.exe` language server (or opening a native Windows workspace with a Linux binary) breaks `file:///` path and URI resolution inside the server. Keep Windows workspaces paired strictly with Windows executables, and WSL workspaces paired with WSL-installed toolchains.
+
+### 4. Antivirus, Firewall, or Sandbox Blocks
+
+Windows Defender Controlled Folder Access or endpoint security software can silently quarantine freshly downloaded servers inside AEGIS's sandbox directory, or block `npm` / `pip` downloads during 1-click install. Check **Windows Security → Protection history** if a newly installed server disappears or stalls, or install the server directly via your OS package manager and link it with **`Set Path`**.
+
+### 5. 10-Second Smoke-Test in the Integrated Terminal
+
+Verify whether the traced executable actually runs on your machine outside AEGIS's LSP UI:
+
+<Steps>
+  <Step title="Copy the traced binary path">
+    Expand the failing language card in **Settings (<Kbd>Ctrl</Kbd>+<Kbd>,</Kbd>) → LSP** and copy the exact path displayed under **Server executable**.
+  </Step>
+  <Step title="Run the server directly in the terminal">
+    Press <Kbd>Ctrl</Kbd>+<Kbd>{'`'}</Kbd> to open AEGIS's integrated terminal and execute the binary with `--version` or `--help`:
+
+```bash
+"<path-to-server>" --version
+```
+  </Step>
+  <Step title="Resolve OS prerequisites and Re-scan">
+    Read the immediate OS error (such as missing `node` on PATH, Node `< 18`, permission denied, or missing shared DLL / glibc libraries), fix that prerequisite first, and then click **`Re-scan`** in **Settings → LSP**.
+  </Step>
+</Steps>
+
+### 6. Clean Escalation Path
+
+If none of the checks above resolve the issue:
+
+1. Click **`Auto`** beside any manual overrides on that language row in **Settings → LSP**, then click **`Re-scan`** to clear stale paths.
+2. Reopen a project file to reproduce the failure once.
+3. Open **Settings → About → View logs** and copy the exact `[LSP]` stderr lines.
+4. Click **Settings → About → Export diagnostics**, review the generated file, and attach it at [AEGIS Issues](https://github.com/Bishnu-Prasad-Rath/AEGIS-releases/issues/new/choose) alongside the language name, your OS version, and the terminal output of `<server> --version`.

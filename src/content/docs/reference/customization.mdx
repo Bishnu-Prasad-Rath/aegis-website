@@ -1,0 +1,91 @@
+export const meta = {
+  title: 'Themes, Unified JSON & Glassmorphism',
+  description:
+    'Customize appearance mode, built-in color palettes, independent editor syntax themes, the Unified Theme JSON Engine, and wallpaper glassmorphism blur.',
+  category: 'reference',
+};
+
+AEGIS decouples your **application shell theme** from your **editor syntax theme**, and replaces separate modal sliders with a **Unified Theme JSON Engine** plus local wallpaper glassmorphism controls. Open **Settings → Themes** whenever you want to switch color palettes, launch a live virtual JSON tab inside CodeMirror 6, or adjust translucent backdrop blur over a custom wallpaper.
+
+<DocImage
+  src="/docs/settings-themes.webp"
+  alt="AEGIS Themes settings showing 3-bar palette swatches for built-in themes, Custom themes with edit/delete actions, Editor syntax theme selector, and Background wallpaper picker"
+  caption="Themes settings with palette swatches, Unified Theme JSON controls, and glassmorphism."
+/>
+
+## Appearance and Built-In Palettes
+
+1. **System / Light / Dark Mode:** Switch top-level appearance via **Settings (<Kbd>Ctrl</Kbd>+<Kbd>,</Kbd>) → General → Appearance** (`System`, `Light`, or `Dark`) or quickly invert via Command Palette (`Toggle dark / light theme`).
+2. **UI Scaling (Zoom):** Use the zoom slider under **Settings → General**, or press <Kbd>Ctrl</Kbd>+<Kbd>=</Kbd>, <Kbd>Ctrl</Kbd>+<Kbd>-</Kbd>, and <Kbd>Ctrl</Kbd>+<Kbd>0</Kbd>.
+3. **Built-In Color Presets:** Under **Settings → Themes**, choose from curated developer palettes (**Dracula**, **Nord**, **Catppuccin Mocha**, **Gruvbox**, **Rosé Pine**, **Monokai Pro**, **Kanagawa**, **Matrix**, **Paper**, and more). Every card shows a 3-bar swatch previewing background, elevated surface, and primary color tokens.
+
+## Independent Editor Syntax Theme
+
+By default, **Editor syntax theme** is set to **`Auto`** (following your chosen app palette). To pair a clean monochrome or neutral UI shell with a distinct syntax highlighting palette inside CodeMirror 6:
+
+1. Open **Settings (<Kbd>Ctrl</Kbd>+<Kbd>,</Kbd>) → Themes**.
+2. Scroll to **Editor syntax theme** below the theme grid.
+3. Choose any preset (e.g., `Monokai Pro`, `Nord`, `Gruvbox`) independently of the outer UI chrome.
+
+## Unified Theme JSON Engine
+
+Design, live-preview, share, and persist custom themes directly inside AEGIS's full CodeMirror 6 editor instead of cramped settings dialogs:
+
+<Steps>
+  <Step title="Open a live virtual JSON tab in CodeMirror 6">
+    Under **Settings → Themes**, click **`+ Create`** (or click the **pencil icon** on an existing custom theme card) to open a live virtual `.json` theme buffer directly inside the main CodeMirror 6 editor with full syntax highlighting and validation.
+  </Step>
+  <Step title="Customize app, editor, and terminal tokens in one schema">
+    Edit any hex token across the unified **`app`**, **`editor`**, and **`terminal`** sections (`background`, `surface`, `surface_elevated`, `border`, `text_primary`, `text_secondary`, `accent`, ANSI palette, and syntax scopes). Saving applies changes across the desktop shell, editor, and WebGL2 terminal simultaneously.
+  </Step>
+  <Step title="Save, Reset, Import, or Export .json">
+    Press <Kbd>Ctrl</Kbd>+<Kbd>S</Kbd> (or click **Save**) to persist your theme, use **Reset** to restore baseline tokens, click **Export** to download a shareable `.json` theme file, or click **`Import .json`** to load a teammate's file. Click the **trash icon** on any custom card to remove it cleanly.
+  </Step>
+</Steps>
+
+### Example Unified Theme JSON Schema
+
+```json
+{
+  "name": "AEGIS Obsidian Cyan",
+  "type": "dark",
+  "app": {
+    "background": "#0d0d10",
+    "surface": "#141418",
+    "surface_elevated": "#1c1c22",
+    "border": "#26262e",
+    "text_primary": "#f4f4f5",
+    "text_secondary": "#a1a1aa",
+    "accent": "#22d3ee"
+  },
+  "editor": {
+    "background": "#0d0d10",
+    "gutter": "#52525b",
+    "selection": "#22d3ee28",
+    "keyword": "#c084fc",
+    "string": "#34d399",
+    "function": "#38bdf8",
+    "comment": "#71717a"
+  },
+  "terminal": {
+    "background": "#0d0d10",
+    "foreground": "#e4e4e7",
+    "cursor": "#22d3ee",
+    "cyan": "#22d3ee",
+    "green": "#34d399",
+    "yellow": "#fbbf24",
+    "red": "#f87171"
+  }
+}
+```
+
+## Background Wallpaper and Glassmorphism
+
+<Steps>
+  <Step title="Select a local wallpaper image">
+    Scroll to **Background** at the bottom of **Settings → Themes**, click **`Choose image`**, and pick any local `PNG`, `JPG`, `WEBP`, or `GIF` file. Images remain stored strictly on your local disk.
+  </Step>
+  <Step title="Balance readability with glass sliders">
+    Adjust the **Glass opacity** and **Backdrop blur** sliders until sidebar panels and editor backgrounds stay legible over your chosen image. Reset or clear the image anytime to return immediately to pure solid surfaces.
+  </Step>
+</Steps>

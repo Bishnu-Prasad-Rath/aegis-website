@@ -1,0 +1,181 @@
+export const meta = {
+  title: 'Load Testing with aegis.yml & users.csv',
+  description:
+    'Run reproducible 4-phase HTTP load tests directly from AEGIS Observatory using workspace-root aegis.yml configuration, dynamic users.csv payloads, and SLA thresholds.',
+  category: 'observatory',
+};
+
+AEGIS includes a built-in asynchronous Rust HTTP load-testing runner inside **Observatory → Load Testing**. Instead of maintaining separate CLI load scripts or brittle GUI workspaces, your test plan lives version-controlled beside your backend code in `aegis.yml` and `users.csv`.
+
+<DocImage
+  src="/docs/yaml-csv-workspace.webp"
+  alt="AEGIS workspace root containing aegis.yml and users.csv open in the editor with YAML Language Server active"
+  caption="Place aegis.yml and users.csv directly in your active workspace root for automatic detection."
+/>
+
+## How AEGIS Traces YAML and CSV Files
+
+When you configure a workspace for benchmarking, AEGIS traces your configuration and dataset automatically through five predictable steps:
+
+1. Place `aegis.yml` (or `aegis.yaml`) in the **root directory of your active workspace**.
+2. When you open **AEGIS Observatory**, the Rust backend automatically detects and parses `aegis.yml` (via Serde into `AegisConfig`) to populate `backend_url`, `frontend_url`, `thresholds`, `phases`, and `endpoints`.
+3. AEGIS reads the `csv_data` key (for example `csv_data: "./users.csv"`) relative to the workspace root to locate and load your virtual-user CSV dataset.
+4. During execution, each virtual user pulls a row from the CSV file and dynamically injects CSV column values into endpoint request `body` fields using double-brace placeholder syntax (`{{email}}`, `{{password}}`, or any custom CSV column header like `{{token}}` or `{{user_id}}`).
+5. After all sequential phases finish, AEGIS evaluates the run against `thresholds` (`max_p95_ms` and `max_error_rate_pct`) for automated pass/fail grading and persists run snapshots to `aegis-test-history.json`.
+
+## Complete aegis.yml Reference
+
+Create `aegis.yml` directly in the root folder of your active Space:
+
+```yaml
+name: "My Backend API"
+backend_url: "http://localhost:8000"
+frontend_url: "http://localhost:5173"
+default_profile: "standard"
+csv_data: "./users.csv"
+
+thresholds:
+  max_p95_ms: 250
+  max_error_rate_pct: 1.0
+
+phases:
+  - name: "Warmup"
+    intensity: "low"
+    virtual_users: 10
+    duration_secs: 15
+    ramp_up_secs: 5
+    description: "Prime connection pools and JIT caches"
+
+  - name: "Normal Load"
+    intensity: "medium"
+    virtual_users: 50
+    duration_secs: 30
+    ramp_up_secs: 10
+    description: "Simulate steady production traffic"
+
+  - name: "Peak Stress"
+    intensity: "high"
+    virtual_users: 150
+    duration_secs: 30
+    ramp_up_secs: 10
+    description: "Push concurrency limits to detect latency spikes"
+
+  - name: "Cooldown"
+    intensity: "low"
+    virtual_users: 10
+    duration_secs: 15
+    ramp_up_secs: 5
+    description: "Verify graceful recovery after peak load"
+
+endpoints:
+  - name: "Health Check"
+    method: "GET"
+    path: "/api/v1/health"
+    weight: 20
+    expected_status: 200
+
+  - name: "User Login"
+    method: "POST"
+    path: "/api/v1/users/login"
+    weight: 50
+    expected_status: 200
+    body: '{"email": "{{email}}", "password": "{{password}}"}'
+
+  - name: "Fetch Feed"
+    method: "GET"
+    path: "/api/v1/videos"
+    weight: 30
+    expected_status: 200
+```
+
+## Virtual User Dataset (users.csv)
+
+Create `users.csv` alongside `aegis.yml` matching every placeholder variable referenced inside `endpoints[].body`:
+
+```csv
+email,password
+loadtest1@example.com,TestPass123!
+loadtest2@example.com,TestPass123!
+loadtest3@example.com,TestPass123!
+loadtest4@example.com,TestPass123!
+```
+
+<Callout type="warning">
+  Always use dedicated dummy or seeded test accounts inside `users.csv`—never production credentials or real user passwords. If your local dataset contains sensitive tokens or staging keys, add `users.csv` (or dedicated CSV test files) to `.gitignore` so secrets are never committed or shared in screen captures.
+</Callout>
+
+## Field-by-Field Reference
+
+### Top-Level Keys
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Display label for the benchmark suite and exported report card |
+| `backend_url` | `string` | Base origin URL for all endpoint paths (e.g., `http://localhost:8000`) |
+| `frontend_url` | `string` | Frontend dev origin monitored for Web Vitals alongside load tests |
+| `default_profile` | `string` | Default test profile selected in Observatory (`load`, `stress`, `spike`, `soak`, or `standard`) |
+| `csv_data` | `string` | Path to the CSV dataset resolved relative to workspace root (e.g., `./users.csv`) |
+
+### Thresholds (`thresholds`)
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `max_p95_ms` | `number` | Maximum allowed 95th-percentile latency (`ms`) before marking SLA failed |
+| `max_error_rate_pct` | `number` | Maximum tolerated failed/unexpected-status percentage across the test run |
+
+### Phases (`phases[]`)
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Phase label rendered in telemetry tables and charts (e.g., `Warmup`, `Peak Stress`) |
+| `intensity` | `string` | Descriptive load intensity marker (`low`, `medium`, `high`, or percentage) |
+| `virtual_users` | `number` | Target concurrent virtual users during the phase |
+| `duration_secs` | `number` | Total phase run duration in seconds |
+| `ramp_up_secs` | `number` | Ramp-up interval in seconds to reach target virtual users |
+| `description` | `string` | Short summary of what the phase validates |
+
+### Endpoints (`endpoints[]`)
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Human-readable label shown in the **Targeted Backend Links** breakdown |
+| `method` | `string` | HTTP method (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) |
+| `path` | `string` | Route path appended to `backend_url` (e.g., `/api/v1/users/login`) |
+| `weight` | `number` | Relative traffic distribution percentage across endpoints (weights sum to `100`) |
+| `expected_status` | `number` | Expected HTTP status code (`200`, `201`, `204`, etc.); other codes count as errors |
+| `body` | `string` | Optional JSON request body; supports dynamic `{{column_name}}` interpolation from `csv_data` |
+
+## Running Your First Load Test
+
+<DocImage
+  src="/screenshots/load-testing.webp"
+  alt="AEGIS Observatory Load Testing UI showing 4 sequential YAML phases, throughput and P95 latency curves, HTTP status breakdown, and A+ SLA report card"
+  caption="Live multi-phase throughput, p50/p95/p99 latency curves, and SLA threshold grading."
+/>
+
+<Steps>
+  <Step title="Start your local backend server">
+    Open an integrated terminal (<Kbd>Ctrl</Kbd>+<Kbd>{'`'}</Kbd>) inside your Space and run your backend server (`npm run dev`, `cargo run --release`, `uvicorn`, etc.). Confirm it is actively listening on the exact host and port defined in `backend_url`.
+  </Step>
+  <Step title="Create aegis.yml and users.csv in workspace root">
+    Save both files directly in the top-level directory of your active workspace matching the schemas above. With AEGIS's YAML language server active, indentation and syntax errors highlight immediately in the editor.
+  </Step>
+  <Step title="Open Observatory and select Load Testing">
+    Click the **Observatory** gauge icon in the top titlebar (or press <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>M</Kbd>) and switch to the **Load Testing** tab.
+  </Step>
+  <Step title="Verify detection and start the run">
+    Confirm the top status bar detects your `aegis.yml` phases, endpoint count, and `users.csv` user rows (you can inspect both directly via the `aegis.yaml Source` and `users.csv Dataset` sub-tabs, or click **Reload** after editing on disk). Click **Run / Start Load Test**.
+  </Step>
+  <Step title="Analyze throughput, percentiles, and pass/fail grading">
+    Watch live RPS, HTTP status distribution, and **P50 / P95 / P99** latency curves update across every phase. When the Cooldown phase finishes, inspect the **Report Card** SLA grade against your `thresholds` and export Markdown (`Export MD`) if sharing results.
+  </Step>
+</Steps>
+
+## Common YAML and CSV Troubleshooting
+
+- **`aegis.yml` not detected in Observatory:**
+  Confirm `aegis.yml` (or `aegis.yaml`) resides **directly in your active Space root folder** rather than inside a nested subfolder such as `./config/` or `./tests/`. Also check that indentation uses spaces (2 spaces standard)—YAML rejects tab characters (`\t`). Click **Reload** in the Load Testing toolbar after fixing syntax.
+- **`{{email}}` sent literally instead of replaced:**
+  Verify `csv_data` points to the exact relative path (`./users.csv`), confirm `users.csv` contains data rows below the header, and verify your CSV header names match placeholders **character-for-character and case-sensitively** (`email,password` without extra spaces around commas like `email, password`).
+- **High error rate or 100% failed requests across every endpoint:**
+  Check that your backend process is listening on `backend_url` (watch `localhost` vs `127.0.0.1` IPv6/IPv4 binding differences if a Node or Python server binds strictly to IPv6 `::1` or IPv4 `127.0.0.1`). Next, verify `expected_status` matches the endpoint's real response code (for example `201` on `POST` creation routes instead of `200`).

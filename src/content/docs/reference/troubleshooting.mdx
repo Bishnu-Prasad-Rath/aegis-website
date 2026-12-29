@@ -1,0 +1,87 @@
+export const meta = {
+  title: 'Troubleshooting, Diagnostics & Crash Recovery',
+  description:
+    'Export sanitized diagnostic bundles, inspect live crash logs, fix LSP/GPU/Git/Load-Testing errors cleanly, and file actionable bug reports.',
+  category: 'reference',
+};
+
+AEGIS provides local diagnostic exports and a live 120-line runtime log viewer in **Settings → About** to diagnose environment, GPU, LSP, Git, or load-testing errors offline. Use the step-by-step checklists below whenever a subsystem misbehaves, and export a sanitized diagnostic file before opening an issue on GitHub.
+
+## Security and Diagnostics
+
+AEGIS performs **zero background telemetry** and never uploads source code, terminal history, CSV datasets, or diagnostics without explicit user action.
+
+<Callout type="important">
+  Download installers exclusively from [AEGIS-releases](https://github.com/Bishnu-Prasad-Rath/AEGIS-releases/releases) and use **Settings → About → Check for updates** for cryptographically verified updates.
+</Callout>
+
+<Steps>
+  <Step title="Open About settings">
+    Press <Kbd>Ctrl</Kbd>+<Kbd>,</Kbd> and switch to the **About** tab.
+  </Step>
+  <Step title="Click Export diagnostics">
+    Click **Export diagnostics**. AEGIS gathers your OS version, GPU adapter telemetry, WSL/PATH resolution snapshots, LSP binary path traces, and recent logs into one local file saved in your **Downloads** directory.
+  </Step>
+  <Step title="Review before sharing">
+    Open the saved file in AEGIS to inspect every line first—you stay in full control before attaching it to any issue or bug report.
+  </Step>
+</Steps>
+
+## Viewing Live Logs
+
+To inspect runtime events, language-server `stderr` output, or WebView renderer notices directly inside the app:
+
+<Steps>
+  <Step title="Open About → View logs">
+    Press <Kbd>Ctrl</Kbd>+<Kbd>,</Kbd> → **About** → click **View logs**.
+  </Step>
+  <Step title="Inspect the latest 120 log lines">
+    AEGIS displays the most recent 120 lines of app and crash logs directly in the modal so you can spot missing binaries, invalid YAML paths, or GPU initialization warnings immediately.
+  </Step>
+</Steps>
+
+## Quick-Fix Checklists
+
+### 1. LSP Server Crashes, Red/Amber Dots, or Wrong Binary Paths
+
+- **Amber dot:** Expand the language card (`>`) in **Settings → LSP**. A warning icon under **Required runtimes & compilers** indicates `node`, `rustc`, `cargo`, `python`, `java` / `javac` (`JAVA_HOME`), or `dotnet` could not be traced on GUI `PATH`. Click **`Set Path`** and select the executable manually.
+- **Red dot:** Click **`Install`** to download into AEGIS's managed sandbox, or click **`Set Path`** to bind an existing OS/virtualenv installation (`nvm`, `fnm`, `pyenv`, `rustup`), then click **`Re-scan`**.
+- **Green dot but frozen diagnostics:** Flip the language switch **Off** and back **On** in **Settings → LSP**, or click the trash icon + **`Install`** for a clean reinstall. Read the full walkthrough in [Editor, 16 Managed LSPs & Code Runner](/docs/editor-and-lsp) or jump straight to [Still Not Working? Deep Diagnostics](/docs/editor-and-lsp#still-not-working-deep-diagnostics).
+
+### 2. Terminal Blank Screen or GPU Flicker
+
+- **Disable WebGL2 temporarily:** Open **Settings → General → Terminal** and switch **Hardware-accelerated WebGL** **Off** (uses software canvas cleanly on VMs/RDP).
+- **Rebind Windows ANGLE adapter:** Change **GPU render adapter** (`Auto` → `Integrated iGPU` or `Dedicated dGPU`) and click **`Restart now`** so WebView2 reinitializes cleanly. See [WebGL2 Terminal & GPU Control](/docs/terminal).
+
+### 3. Git Sidebar Not Updating or Missing Repository Detection
+
+- Confirm your active Space root (or parent folder) contains a valid `.git` directory.
+- Toggle **Settings → General → Git decorations** Off and On, or switch Spaces cleanly to force a `git2` index refresh.
+- Check for orphaned `.git/index.lock` files via `git status` inside the integrated terminal (<Kbd>Ctrl</Kbd>+<Kbd>{'`'}</Kbd>) if a prior external Git process was killed mid-operation.
+
+### 4. Load Test Failing to Parse aegis.yml or Substitute users.csv Variables
+
+- Confirm `aegis.yml` (or `aegis.yaml`) lives directly in your **active workspace root** and uses spaces (no tabs).
+- Confirm `csv_data` points to the exact relative file (`./users.csv`) and the CSV header row spells placeholder column names identically without whitespace (`email,password`).
+- Verify `backend_url` port matches your running server and `expected_status` matches the endpoint's real response code (e.g., `201` vs `200`). Read the full walkthrough in [Load Testing with aegis.yml & users.csv](/docs/load-testing).
+
+### 5. 3D Model Studio Rendering, Scale Warnings, or Spline Load Errors
+
+- **WebGPU unavailable or slow viewport:** AEGIS automatically falls back to WebGL2 when a GPU driver or VM lacks WebGPU support. On hybrid Windows laptops, switch **Settings → General → GPU render adapter** to **`Dedicated dGPU`** and click **`Restart now`** for smoother PBR rendering.
+- **Model looks tiny or oversized (`WARN` Scale anomaly in Blueprint):** Many downloaded `.glb` / `.fbx` files are authored in centimeters or `1/100x` meters. AEGIS automatically adapts its floor grid, shadow frustum, and dimension rails so you can inspect them accurately, and flags the exact scale span in the **ISO Technical Sheet** and `.manifest.json` so you can normalize scale before web/AR deployment.
+- **Spline `.splinecode` URL fails to load:** Confirm the URL ends in `.splinecode` and is publicly accessible. AEGIS downloads the file via Rust `reqwest` to bypass WebView2 CORS limits; if a corporate proxy blocks outbound requests, download the `.splinecode` file locally and open it from your workspace.
+- **Heavy `.glb` stutters or exceeds web budgets:** Use **Inspector → Web Export → Optimize for Web** (`512` / `1K` / `2K` WebP + Meshopt) to shrink geometry and texture VRAM into `exports/*.opt.glb`. See the full [3D Model Studio guide](/docs/studio-3d).
+
+## Reporting an Issue
+
+<Steps>
+  <Step title="Collect clean evidence">
+    Export a report from **Settings → About → Export diagnostics** and check **View logs** for specific error lines.
+  </Step>
+  <Step title="Open a GitHub issue">
+    Go to the [AEGIS Issues tracker](https://github.com/Bishnu-Prasad-Rath/AEGIS-releases/issues/new/choose).
+  </Step>
+  <Step title="Include environment details">
+    Attach or paste your OS build, AEGIS version (`Settings → About`), step-by-step reproduction notes, and the reviewed diagnostic log output.
+  </Step>
+</Steps>

@@ -1,0 +1,169 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base Resets — all colors resolve through semantic tokens */
+body {
+  background-color: rgb(var(--background));
+  color: rgb(var(--text-primary));
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: rgb(var(--accent));
+  color: var(--cta-text);
+}
+
+.btn-mono-primary {
+  background-color: var(--cta-bg);
+  color: var(--cta-text);
+}
+
+.btn-mono-primary:hover {
+  background-color: var(--cta-bg-hover);
+}
+
+/* Monochrome background textures & studio bezels */
+.bg-aegis-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 80% 65% at 50% 25%,
+    black 25%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 80% 65% at 50% 25%,
+    black 25%,
+    transparent 100%
+  );
+}
+
+.bg-aegis-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+  opacity: var(--noise-opacity);
+  pointer-events: none;
+}
+
+.bg-aegis-band {
+  background-color: var(--band-recessed);
+}
+
+.aegis-stage-bezel {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, var(--stage-bezel-top), var(--stage-bezel-bottom))
+      padding-box,
+    linear-gradient(180deg, var(--stage-ring-top), var(--stage-ring-bottom))
+      border-box;
+  box-shadow: var(--stage-shadow), var(--stage-specular);
+  transition: box-shadow 200ms ease;
+}
+
+.aegis-stage-bezel:hover {
+  background:
+    linear-gradient(180deg, var(--stage-bezel-top), var(--stage-bezel-bottom))
+      padding-box,
+    linear-gradient(
+        180deg,
+        var(--stage-ring-hover-top),
+        var(--stage-ring-bottom)
+      )
+      border-box;
+}
+
+/* Custom Scrollbar (Webkit) — theme-aware */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgb(var(--background));
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--border));
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--text-muted));
+}
+
+/* Native Smooth Scrolling (respecting reduced-motion preferences) */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .aegis-stage-bezel {
+    transition: none;
+  }
+}
+
+/* Editor caret blink — compositor-only, no JS cost */
+@keyframes caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.caret-blink {
+  animation: caret-blink 1.1s steps(1) infinite;
+}
+
+/* Shiki Dual-Theme Code Block Overrides (scoped to fenced <pre> blocks) */
+figure[data-rehype-pretty-code-figure] {
+  margin: 0;
+  position: relative;
+}
+
+figure[data-rehype-pretty-code-figure] pre code {
+  display: grid;
+  counter-reset: line;
+  font-family: var(--font-mono);
+}
+
+figure[data-rehype-pretty-code-figure] pre [data-line] {
+  padding-right: 1rem;
+}
+
+figure[data-rehype-pretty-code-figure] pre [data-line]::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 1.75rem;
+  margin-right: 1.25rem;
+  text-align: right;
+  color: rgb(var(--text-muted));
+  opacity: 0.45;
+  user-select: none;
+}
+
+figure[data-rehype-pretty-code-figure] pre code[data-theme*=' '] span[data-line] span {
+  color: var(--shiki-dark);
+}
+
+:root[data-theme='light'] figure[data-rehype-pretty-code-figure] pre code[data-theme*=' '] span[data-line] span {
+  color: var(--shiki-light);
+}
+
+/* MDX Step Timeline Counters */
+.mdx-steps {
+  counter-reset: doc-step;
+}
+
+.mdx-step {
+  counter-increment: doc-step;
+}
+
+.mdx-step-badge::before {
+  content: counter(doc-step);
+}

@@ -1,0 +1,127 @@
+export const meta = {
+  title: 'Installation & Auto-Updates',
+  description:
+    'Install AEGIS Terminal on Windows, macOS, or Linux, complete SmartScreen or Gatekeeper verification on first launch, and keep your build updated in-app.',
+  category: 'getting-started',
+};
+
+AEGIS ships standalone native binaries via the official [AEGIS Releases repository](https://github.com/Bishnu-Prasad-Rath/AEGIS-releases/releases/latest). No external runtime or Electron wrapper is needed to launch the editor.
+
+## Supported Platforms
+
+| Platform | Package Formats | Architectures / Notes |
+| --- | --- | --- |
+| **Windows** | `.exe` (NSIS) / `.msi` | Windows 10 (1903+) & Windows 11 (x64, WebView2 built-in) |
+| **macOS** | `.dmg` | Apple Silicon (`aarch64`; Intel via Releases if published) (`AEGIS Terminal.app`) |
+| **Linux** | `.AppImage` / `.deb` / `.rpm` | Ubuntu, Debian, Fedora, RHEL, Arch, and standard glibc distros (`x64`) |
+
+## Installing on Windows
+
+<Steps>
+  <Step title="Download the Windows installer">
+    Open the [Download section](/#download) or the [Latest Release](https://github.com/Bishnu-Prasad-Rath/AEGIS-releases/releases/latest) page and download either the `.exe` NSIS installer (recommended for single-user installs) or `.msi` installer.
+  </Step>
+  <Step title="Run the setup wizard">
+    Double-click the downloaded installer and complete the installation wizard. AEGIS installs into your user profile by default without requiring system-wide Node or Electron runtimes.
+  </Step>
+  <Step title="Launch from the Start Menu">
+    Open the Windows Start Menu, search for **AEGIS Terminal**, and launch the application.
+  </Step>
+</Steps>
+
+## Installing on macOS
+
+<Steps>
+  <Step title="Download the macOS disk image">
+    Download the `.dmg` asset matching your Mac from the [Latest Release](https://github.com/Bishnu-Prasad-Rath/AEGIS-releases/releases/latest) page.
+  </Step>
+  <Step title="Copy to Applications">
+    Double-click the `.dmg` file and drag **AEGIS Terminal.app** into your **Applications** folder.
+  </Step>
+</Steps>
+
+## First Launch
+
+Because standalone independent builds ship directly via GitHub Releases before commercial EV/Notarization distribution, your operating system may prompt once before executing the desktop binary for the first time.
+
+### Windows SmartScreen
+
+If Windows Defender SmartScreen displays **"Windows protected your PC"** on initial launch:
+
+<Steps>
+  <Step title="Expand verification details">
+    Click **More info** inside the SmartScreen dialog.
+  </Step>
+  <Step title="Verify the filename and origin">
+    Confirm the application name matches the installer you downloaded directly from `Bishnu-Prasad-Rath/AEGIS-releases`.
+  </Step>
+  <Step title="Allow execution">
+    Click **Run anyway**. Windows remembers this decision for future launches of the installed version.
+  </Step>
+</Steps>
+
+### macOS Gatekeeper
+
+If macOS blocks the first launch with *"cannot be opened because the developer cannot be verified"* or *"is damaged and can't be opened"* due to macOS quarantine metadata:
+
+<Steps>
+  <Step title="Clear the quarantine attribute (recommended)">
+    Open **Terminal.app** and clear the extended quarantine attribute from the installed application bundle:
+
+```bash
+xattr -cr /Applications/AEGIS\ Terminal.app
+```
+  </Step>
+  <Step title="Alternative: approve in System Settings">
+    Alternatively, open **System Settings → Privacy & Security**, scroll to the **Security** section after attempting to open AEGIS, click **Open Anyway**, and confirm with Touch ID or your password.
+  </Step>
+</Steps>
+
+## Installing on Linux
+
+<Steps>
+  <Step title="Option A: Debian / Ubuntu (.deb)">
+    Install the `.deb` package with `apt` so desktop entries and dependencies resolve automatically:
+
+```bash
+sudo apt install ./Aegis_*_amd64.deb
+```
+  </Step>
+  <Step title="Option B: Fedora / RHEL / openSUSE (.rpm)">
+    Install the `.rpm` package using `dnf` (or `zypper` on openSUSE):
+
+```bash
+sudo dnf install ./Aegis-*.x86_64.rpm
+```
+  </Step>
+  <Step title="Option C: Portable AppImage (.AppImage)">
+    Mark the downloaded `.AppImage` executable and run it from your terminal or file manager:
+
+```bash
+chmod +x ./Aegis_*_amd64.AppImage
+./Aegis_*_amd64.AppImage
+```
+
+If an AppImage fails on modern Ubuntu/Debian distributions with a FUSE error (`libfuse.so.2`), install `libfuse2` (or `libfuse2t64` on Ubuntu 24.04+).
+  </Step>
+</Steps>
+
+## Built-in Auto-Updates
+
+AEGIS verifies release manifests cryptographically using **Tauri's signed updater** against `Bishnu-Prasad-Rath/AEGIS-releases` so you never need to re-download installers manually.
+
+<Steps>
+  <Step title="Open About settings">
+    Press <Kbd>Ctrl</Kbd>+<Kbd>,</Kbd> (or click the gear icon in the top-right titlebar) and select the **About** tab.
+  </Step>
+  <Step title="Check for updates">
+    Click **Check for updates**. AEGIS compares your installed binary version against the latest GitHub release manifest.
+  </Step>
+  <Step title="Apply update and restart">
+    If a newer version is available, click **Download and install** and allow AEGIS to restart into the updated binary.
+  </Step>
+</Steps>
+
+<Callout type="note">
+  If an in-app update is blocked by a corporate proxy or fails due to read-only permissions (common when installed into system-wide directories on Linux/Windows), download the latest installer directly from [AEGIS Releases](https://github.com/Bishnu-Prasad-Rath/AEGIS-releases/releases/latest) and run it over your existing installation. Your settings and custom themes remain preserved.
+</Callout>

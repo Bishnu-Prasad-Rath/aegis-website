@@ -1,0 +1,80 @@
+export const meta = {
+  title: 'Keyboard Shortcuts & Keybindings',
+  description:
+    'Complete reference of default AEGIS Terminal shortcuts by category plus instructions for recording, inspecting, and resetting custom keybindings.',
+  category: 'reference',
+};
+
+AEGIS binds core workspace, search, terminal, editor, and Observatory commands to consistent default hotkeys out of the box. Use this reference to look up built-in key combinations or open **Settings (<Kbd>Ctrl</Kbd>+<Kbd>,</Kbd>) → Shortcuts** whenever you want to record custom remappings or reset defaults.
+
+## Default Shortcuts by Category
+
+<Callout type="note">
+  On **macOS**, substitute <Kbd>Cmd</Kbd> for <Kbd>Ctrl</Kbd> on workspace, editor, and search shortcuts (except terminal interrupt <Kbd>Ctrl</Kbd>+<Kbd>C</Kbd>).
+</Callout>
+
+### General & Appearance
+
+| Action | Default Shortcut | Notes |
+| --- | --- | --- |
+| **Command Palette** | <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>P</Kbd> | Opens Command Palette in **Cmd** mode |
+| **Open Settings** | <Kbd>Ctrl</Kbd>+<Kbd>,</Kbd> | Opens General, Editor, LSP, Themes, Shortcuts, and About settings |
+| **Zoom In** | <Kbd>Ctrl</Kbd>+<Kbd>=</Kbd> | Increases UI scale step |
+| **Zoom Out** | <Kbd>Ctrl</Kbd>+<Kbd>-</Kbd> | Decreases UI scale step |
+| **Reset Zoom** | <Kbd>Ctrl</Kbd>+<Kbd>0</Kbd> | Resets UI scaling back to `100%` |
+
+### Search
+
+| Action | Default Shortcut | Notes |
+| --- | --- | --- |
+| **Quick Open (Files)** | <Kbd>Ctrl</Kbd>+<Kbd>P</Kbd> | Opens Command Palette directly in **Files** mode |
+| **Global Workspace Search** | <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>F</Kbd> | Searches text across all files in your active Space (**Text** mode) |
+| **Find in Editor / Terminal** | <Kbd>Ctrl</Kbd>+<Kbd>F</Kbd> | Searches text locally within the active buffer or terminal viewport |
+
+### Workspace, Editor & Tabs
+
+| Action | Default Shortcut | Notes |
+| --- | --- | --- |
+| **Toggle Primary Sidebar** | <Kbd>Ctrl</Kbd>+<Kbd>B</Kbd> | Expands or collapses the left Files / Git sidebar |
+| **Go to Definition** | <Kbd>F12</Kbd> or <Kbd>Ctrl</Kbd>+<Kbd>Click</Kbd> | Jumps to symbol declarations, `#include` targets, or relative import paths |
+| **Save File** | <Kbd>Ctrl</Kbd>+<Kbd>S</Kbd> | Writes active file to disk (also runs Format on save if enabled) |
+| **Close Active Tab** | <Kbd>Ctrl</Kbd>+<Kbd>W</Kbd> | Closes the currently focused editor, diff, graph, or Observatory tab |
+| **Commit Staged Changes** | <Kbd>Ctrl</Kbd>+<Kbd>Enter</Kbd> | Commits when focused inside the Git sidebar commit message input |
+
+### Terminal & Observatory
+
+| Action | Default Shortcut | Notes |
+| --- | --- | --- |
+| **New Integrated Terminal** | <Kbd>Ctrl</Kbd>+<Kbd>{'`'}</Kbd> | Spawns or toggles an integrated PTY shell session in the active Space root |
+| **Switch Terminal Shell** | <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>S</Kbd> | Prompts or switches between configured shell binaries |
+| **Open AEGIS Observatory** | <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>M</Kbd> | Opens Hardware Telemetry, Web Vitals, and Load Testing view |
+
+### 3D Model Studio
+
+| Action | Default Shortcut | Notes |
+| --- | --- | --- |
+| **Apply Live 3D / Spline Script** | <Kbd>Ctrl</Kbd>+<Kbd>Enter</Kbd> | Compiles and renders edits inside the 3D Code Drawer (JSON, Three.js, Pipe DSL, Sculta, or Spline JS) |
+| **Exit 3D Fullscreen Viewport** | <Kbd>Esc</Kbd> | Exits edge-to-edge 3D or Spline fullscreen mode |
+
+## Recording Custom Keybindings
+
+<Steps>
+  <Step title="Open Shortcuts settings and search">
+    Press <Kbd>Ctrl</Kbd>+<Kbd>,</Kbd> and select the **Shortcuts** tab. Use the search filter at the top to locate any action by name or current key combination.
+  </Step>
+  <Step title="Click a shortcut row to enter recording mode">
+    Click the keybinding badge on the target action row. AEGIS pauses normal hotkeys and waits for your new key press.
+  </Step>
+  <Step title="Press your new combination (or Esc to cancel)">
+    Press the desired modifier + key combination cleanly (for example <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>G</Kbd>) to save immediately, or press <Kbd>Esc</Kbd> anytime to cancel without modifying the binding.
+  </Step>
+</Steps>
+
+<Callout type="note">
+  Shortcut conflicts (assigning the exact same combination to two active global actions) can shadow commands unexpectedly. If a newly recorded hotkey triggers the wrong action, search that combination in **Settings → Shortcuts** and remap or reset the conflicting entry.
+</Callout>
+
+## Resetting Shortcuts
+
+- **Reset a single binding:** Hover or click the individual **Reset** icon beside any modified shortcut row to restore only that command's default keybinding.
+- **Reset every shortcut at once:** Click **`Reset All`** at the top right of **Settings → Shortcuts** to revert your entire keymap to factory defaults cleanly.

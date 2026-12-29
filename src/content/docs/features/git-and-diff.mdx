@@ -1,0 +1,65 @@
+export const meta = {
+  title: 'Source Control, Commit Graph & Inline Diffs',
+  description:
+    'Manage Git staging with Shift+Click range selection, inspect branch topology on the metro-rail Commit Graph, and review syntax-highlighted unified and split diffs.',
+  category: 'features',
+};
+
+AEGIS executes Git status, staging, commits, and history reads natively through **Rust + `libgit2` (`git2`)** inside your editor workspace. Use the **Git** sidebar, metro-rail Commit Graph, and inline Diff tabs whenever you want fast `Shift+Click` range staging, commit inspection, and unified/split diffs without switching to an external Git GUI.
+
+<DocImage
+  src="/screenshots/git-graph.webp"
+  alt="AEGIS Commit Graph tab with metro branch rails on the left, commit rows, and an open Commit Inspector card showing changed files"
+  caption="Metro-rail Commit Graph with Commit Inspector card and modified file badges."
+/>
+
+## Source Control Sidebar
+
+Click **Git** at the bottom of the left sidebar to switch from the file explorer to source control:
+
+- **Changed-file badge:** Reflects live unstaged and staged file counts and automatically syncs whenever you switch Spaces or edit files.
+- **Branch & Sync actions:** Switch local branches from the branch selector, run **Fetch**, **Pull**, and **Push**, and track ahead/behind status inline without running manual shell commands.
+
+## Staging, Range Selection, and Committing
+
+<Steps>
+  <Step title="Stage individual files or ranges">
+    Click a file checkbox to stage or unstage it. Hold <Kbd>Shift</Kbd> and click another checkbox (**`Shift+Click` range staging**) to stage or unstage every contiguous file between them in one action.
+  </Step>
+  <Step title="Preview any change before committing">
+    Click any file name in the Git sidebar to open it as a native Diff Tab in the editor area without disturbing your staged selection.
+  </Step>
+  <Step title="Write commit message and commit">
+    Enter your commit summary in the message box at the top of the Git sidebar and press <Kbd>Ctrl</Kbd>+<Kbd>Enter</Kbd> (or click **Commit**) to create the commit natively via `git2`.
+  </Step>
+</Steps>
+
+## Metro-Rail Commit Graph
+
+Open **Commit Graph** from the Command Palette (<Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>P</Kbd> → `Open commit graph & diff viewer`) or the Source Control header button:
+
+- **Branch lanes:** Straight vertical metro rails on the far left render parent/merge lines with distinct lane colors and local-timezone timestamps (`Sep 30 02:36`, `Aug 17 02:25`).
+- **Live filtering:** Type inside **`Filter commits...`** at the top right to match by commit subject, SHA prefix, or author name instantly.
+- **Floating Commit Inspector card:** Click any commit row to inspect its full commit message, author email, local timestamp, **`Copy SHA`** action, **`View on GitHub`** link, parent SHA badge, and the exact changed-file list with `+ins -del` counts and **`M` / `A` / `D` / `R`** status badges. Scrolling the graph dismisses the popover automatically so it never obscures history.
+
+## Unified and Split Diff Tabs
+
+<DocImage
+  src="/screenshots/git-diff.webp"
+  alt="AEGIS syntax-highlighted inline diff tab showing additions, deletions, and hunk navigation"
+  caption="Syntax-highlighted inline diff tab integrated directly in the AEGIS tab bar."
+/>
+
+Clicking a modified file in the Git sidebar or inside any **Commit Inspector** card opens a syntax-highlighted **Diff Tab** alongside your open code files:
+
+- Switch cleanly between **Unified** and **Split (side-by-side)** diff views.
+- Fold or expand unchanged line spans to focus strictly on modified hunks.
+- Jump rapidly between files without losing your place in the Commit Graph.
+
+## Git Detection Recovery
+
+If the Git sidebar shows zero repository state or push/pull fails:
+
+1. **Confirm repo root:** Verify your active Space was opened at the folder containing `.git/` (or a subdirectory inside a valid Git worktree).
+2. **Stale index or lock file:** If an external CLI command crashed and left `.git/index.lock` on disk, inspect `git status` in the integrated terminal (<Kbd>Ctrl</Kbd>+<Kbd>{'`'}</Kbd>) and remove stale lock files carefully before refreshing the sidebar.
+3. **SSH / credential helpers:** Remote **Fetch / Pull / Push** uses your system Git credentials (`git-credential-manager`, SSH agent). If remote authentication stalls, verify SSH/HTTPS auth works cleanly once from AEGIS's integrated terminal.

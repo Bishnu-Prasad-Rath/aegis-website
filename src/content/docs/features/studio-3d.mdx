@@ -1,0 +1,118 @@
+export const meta = {
+  title: '3D Model Studio, Live Dimensions & AI Blueprints',
+  description:
+    'Inspect GLB/GLTF/OBJ/STL/FBX and Spline scenes in a lazy-loaded WebGPU viewport with PBR studio lighting, live deformed bounds, Pipe DSL/JSON/Spline scripting, ISO technical sheets, and Meshopt/WebP export.',
+  category: 'features',
+};
+
+**AEGIS 3D Model Studio** embeds a lazy-loaded **Three.js (WebGPU with automatic WebGL2 fallback)** and **Spline** viewport directly inside your editor tab bar. Open any local 3D asset, paste a `.splinecode` URL, or author parametric scenes in code to measure exact dimensions, inspect PBR materials, optimize models for web delivery, and export ISO-style technical blueprints for AI workflows.
+
+<DocImage
+  src="/screenshots/studio-3d.webp"
+  alt="AEGIS Terminal 3D Model Studio displaying a WebGPU viewport, scene graph hierarchy, live calibrated L x H x B dimension overlay, and geometry inspector"
+  caption="AEGIS 3D Model Studio with Scene Graph, calibrated dimension rails, studio lighting controls, and Web Export inspector."
+/>
+
+## Supported Formats and Live Scenes
+
+| Format / Mode | Extensions / Input | Capabilities |
+| --- | --- | --- |
+| **Standard 3D Assets** | `.glb`, `.gltf`, `.obj`, `.stl`, `.fbx` | Draco & Meshopt decoding, PBR materials, Scene Graph visibility toggles, skeletal clips, and telemetry |
+| **Declarative JSON** | `.aegis3d.json` | Structured scene specification edited live inside the bottom Code Drawer |
+| **Pipe DSL & Procedural JS** | `.aegis3d.pipe`, `.aegis3d.js` | Compact relational Pipe DSL and procedural Three.js WebGPU / TSL scripts with instant hot reload |
+| **Sculta CAD Bridge** | `.sculta` | Compiles parametric CAD scripts through an external Sculta CLI toolchain when installed |
+| **Spline Scenes** | `*.splinecode` (URL or local file) | Live `@splinetool/runtime` inspection, geometry telemetry, runtime JS scripting, and `.glb` / Web export |
+
+<Callout type="note">
+  3D Model Studio chunks load strictly on demand—opening standard code workspaces incurs zero Three.js, WebGPU, or Spline startup overhead. You can toggle the feature anytime under **Settings → Editor → 3D Model Studio**.
+</Callout>
+
+## Studio Lighting, Backdrops & Fullscreen
+
+AEGIS renders PBR assets with `AgXToneMapping`, a negative-fill automotive studio photobooth environment, multi-layer contact + directional PCF shadows, and material-class PBR calibration (keeping metallic paint reflective, rubber/tires matte, plastics satin, and glass/fluids crisp at physical IOR).
+
+- **Viewport Toolbar Controls:** Toggle **Wireframe**, **Bounding Box**, **Floor Grid**, **Live Dimensions (`Dims`)**, and **Auto-Rotate** from the top-right segmented bar.
+- **Backdrop Presets:** Click the backdrop toggle to cycle **`Slate`** (studio cyclorama), **`Dark`** (obsidian), **`Light`**, and **`Clear`** (transparent workspace background).
+- **Lighting Rigs:** Cycle **`Studio`**, **`Neutral`**, **`Contrast`**, and **`Warm`** to inspect reflections under different studio rigs.
+- **Fullscreen Viewport:** Click the expand icon next to the backdrop button to enter edge-to-edge fullscreen inspection. Press <Kbd>Esc</Kbd> (or click **Exit (Esc)**) to return cleanly to the Studio pane.
+
+## Live Dimensions, Shapes & Skeletal Envelopes
+
+Toggle **`Dims`** in the viewport toolbar to display calibrated 2D screen-space measurements over the canvas:
+
+- **Scale-Adaptive Grid & Rails:** Automatically selects clean `1-2-5` decimal ticks and tight **`L (X)`**, **`B (Z)`**, and **`H (Y)`** dimension rails whether a model spans `0.05` units or `150` units. Clicking any part in the viewport or Scene Graph tags its individual size (`W × H × D` or `Ø × H`) and base elevation (`Y`).
+- **Volume-Sorted Shape & Part Inventory:** Classifies meshes into boxes, plates, cylinders, hollow rings, spheres, cones, tori, and custom meshes, sorting component groups largest-first and detecting radial pitch circles (`PCD Ø`) and spatial contacts.
+- **Live `SkinnedMesh` & Clip Motion Envelopes:** Evaluates bone deformations per frame so animated characters (such as rigged `.glb` models) track live pose dimensions while playing or scrubbing. On load, AEGIS samples every animation clip to record Rest Pose, Live Pose, Max Motion Envelope (`minGroundY..maxPeakY`), `In-Place` vs. `RootMove` displacement, and skeleton bone names.
+
+## Live Code Editor (JSON, Pipe DSL, Three.js & Sculta)
+
+Click **`Code`** in the toolbar to open the resizable, maximizable bottom editor and switch between **`JSON`**, **`Three.js`**, **`Pipe DSL`**, and **`Sculta CAD`**. Press <Kbd>Ctrl</Kbd>+<Kbd>Enter</Kbd> (or click **Apply**) to re-render immediately.
+
+### Minimal `.aegis3d.json` Example
+
+```json
+{
+  "name": "Pedestal Assembly",
+  "objects": [
+    {
+      "name": "base_plate",
+      "type": "cylinder",
+      "args": [1.0, 1.0, 0.16, 48],
+      "position": [0, 0.08, 0],
+      "material": { "color": "#27272a", "metalness": 0.7, "roughness": 0.25 }
+    },
+    {
+      "name": "core_sphere",
+      "type": "sphere",
+      "args": [0.42, 48, 32],
+      "position": [0, 0.65, 0],
+      "material": { "color": "#38bdf8", "metalness": 0.85, "roughness": 0.15 }
+    }
+  ]
+}
+```
+
+### Pipe DSL (`.aegis3d.pipe`) Workflow
+
+Switch the Code Drawer tab to **`Pipe DSL`** and click **`DSL Spec`** to copy the compact grammar prompt for AI coding agents. Pipe DSL expresses parametric primitives, radial patterns, and stacked placements in minimal lines that hot-reload directly inside AEGIS.
+
+## Spline Scenes, Telemetry & Runtime Scripting
+
+Paste any `https://prod.spline.design/.../scene.splinecode` URL into the top bar and click **Load** (AEGIS fetches the binary via Rust `reqwest` to avoid WebView CORS errors), or open a local `.splinecode` file from your workspace:
+
+- **Full Inspector Telemetry:** Introspects `@splinetool/runtime` to populate **Triangles**, **Vertices**, **Draw Calls**, **Meshes**, **Dimensions (`L × H × B`)**, **Shapes Used**, and **Part Measurements**.
+- **Interactive Object Tree:** Toggle individual object visibility (**Eye** icon), click **`Emit`** to trigger Spline `mouseDown` events, cycle Backdrops, or enter Fullscreen.
+- **Spline Runtime JS Editor:** Click **`Code`** in Spline mode to edit the live scene with helper bindings (`spline`, `objects`, `find(name)`, `setBg(hex)`) and apply changes with <Kbd>Ctrl</Kbd>+<Kbd>Enter</Kbd>:
+
+```js
+const target = find('Cube 0');
+if (target) {
+  target.scale.x = 1.25;
+  target.scale.y = 1.25;
+  target.scale.z = 1.25;
+  target.rotation.y += 0.4;
+}
+setBg('#3b404a');
+```
+
+- **Export & Embed:** Click **`Export`** to convert Spline mesh geometry into a local `exports/*.glb`, click **`Optimize for Web`** to transcode it to a Meshopt + WebP `.opt.glb`, or click **`Copy Three.js Loader`** in the Inspector to copy a ready-to-use `@splinetool/runtime` embed snippet including your runtime script.
+
+## ISO Technical Blueprints & AI Manifests
+
+Clicking **`Snapshot`** or **`Manifest`** in the Inspector footer writes AI-ready diagnostics into `.aegis/snapshots/` and copies a `[AEGIS 3D Context]` reference straight to your clipboard:
+
+<Steps>
+  <Step title="Export an ISO Monochrome Technical Sheet PNG">
+    **Snapshot** renders a `2096 × 1262` monochrome drafting sheet combining an **Isometric Perspective** view (with deduplicated CAD callout balloons) and three **Orthographic Elevations** (`+Z Front`, `+Y Top`, `+X Right`) with ISO dimension lines, ground datum markers, **Asset Diagnostics** (`PASS` / `WARN` checks for scale anomalies, draw calls, and poly budget), **Materials & PBR**, a volume-sorted **Component Schedule**, and a **Third-Angle Projection** title block.
+  </Step>
+  <Step title="Pair with the Enriched .manifest.json">
+    Alongside every snapshot (or via **Manifest**), AEGIS outputs exact overall dimensions, per-component bounds/centers/diameters, spatial contacts (`grounded`, `sits flush on`, `above`), material PBR flags, skeleton bone names, and per-clip motion envelopes so AI models can frame cameras or edit geometry without guessing.
+  </Step>
+</Steps>
+
+## Web Export Optimization
+
+Use **Web Export** in the right Inspector panel to prepare heavy models for fast production loading:
+
+- **Optimize for Web:** Compresses geometry with **Meshopt** and resizes/transcodes embedded textures to **WebP** at your chosen cap (`512`, `1K`, or `2K`), writing `exports/<name>.opt.glb` and showing the exact byte savings.
+- **Copy Loader Snippet:** Copies a drop-in Three.js (or Spline runtime) loader snippet configured for your exported asset.

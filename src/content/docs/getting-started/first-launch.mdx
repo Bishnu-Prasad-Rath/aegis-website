@@ -1,0 +1,88 @@
+export const meta = {
+  title: 'First Launch & Command Palette',
+  description:
+    'Learn the AEGIS window anatomy, open your first repository, and navigate commands, files, and workspace text using the 3-mode Command Palette.',
+  category: 'getting-started',
+};
+
+When AEGIS launches, it restores your last active workspace (when **Restore window state** is enabled) or opens a clean Space shell ready to bind to a local folder. Use this guide right after installation to learn the four-region window layout and navigate files, workspace text, and commands with the three-mode Command Palette.
+
+<DocImage
+  src="/docs/command-palette.webp"
+  alt="AEGIS Command Palette open in Cmd mode listing keyboard shortcuts and workspace actions"
+  caption="Glassmorphic Command Palette with Cmd (>), Files (@), and Text (#) modes."
+/>
+
+## Workspace Layout
+
+Every AEGIS window shares a predictable 4-region layout:
+
+1. **Top Titlebar:** Left controls house workspace actions and the **Space switcher** dropdown (`Space 1`, `Space 2`, ...). Center/right tabs include quick Observatory access (gauge icon), the **Search** / Command Palette trigger (<Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>P</Kbd> or <Kbd>Ctrl</Kbd>+<Kbd>P</Kbd>), theme toggle, and the **Settings** gear (<Kbd>Ctrl</Kbd>+<Kbd>,</Kbd>).
+2. **Primary Sidebar (Left):** Toggled via <Kbd>Ctrl</Kbd>+<Kbd>B</Kbd>. A distraction-free bottom switcher toggles cleanly between **Files** (scoped repository tree with Git dirty decorations) and **Git** (pending changes, `Shift+Click` staging, commits, and branch controls).
+3. **Center Canvas:** Split horizontally between open CodeMirror 6 editor tabs, Inline Diff / Commit Graph views, and bottom-docked **WebGL2 PTY terminal** sessions (<Kbd>Ctrl</Kbd>+<Kbd>{'`'}</Kbd>).
+4. **Status Bar (Bottom):** Shows your active OS/WSL runtime, workspace path, active filename, a flat hairline **Language Server** toolchain popover indicator, cursor `Ln / Col` position, and file encoding (`UTF-8`).
+
+## Opening Your First Project
+
+<Steps>
+  <Step title="Open a project directory">
+    Click **Open Folder** from the welcome state or Space switcher menu in the top-left titlebar, then select the root folder of your repository (the directory containing `package.json`, `Cargo.toml`, `.git/`, or `aegis.yml`).
+  </Step>
+  <Step title="Verify language detection and Git status">
+    Open any source file from the left **Files** tree. Watch the bottom status bar to confirm the matching Language Server starts, and check the **Git** badge at the bottom of the left sidebar for repository status.
+  </Step>
+  <Step title="Run initial toolchain checks if needed">
+    If you see missing diagnostics or want to configure a custom Node/Rust/Python binary path, open **Settings (<Kbd>Ctrl</Kbd>+<Kbd>,</Kbd>) → LSP** and click **Re-scan**. See the [Editor & LSP guide](/docs/editor-and-lsp) for full path recovery steps.
+  </Step>
+</Steps>
+
+## Command Palette Modes
+
+AEGIS unifies action dispatch, fuzzy file jumping, and full-text workspace search inside one glassmorphic modal with three switchable tabs (**Cmd**, **Files**, **Text**) and instant prefix triggers (`>`, `@`, `#`):
+
+| Shortcut | Prefix Trigger | Opens Mode | What It Searches / Runs |
+| --- | --- | --- | --- |
+| <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>P</Kbd> | `>` | **Cmd** | Every AEGIS command (theme toggle, Observatory, Commit Graph, new terminal, Settings, sidebar toggle, Space switching) |
+| <Kbd>Ctrl</Kbd>+<Kbd>P</Kbd> | `@` | **Files** | Instant fuzzy filename matching across your active Space |
+| <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>F</Kbd> | `#` | **Text** | Full-text search across workspace files, jumping directly to matching lines |
+
+<Steps>
+  <Step title="Open the palette in any mode">
+    Press <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>P</Kbd> for commands, <Kbd>Ctrl</Kbd>+<Kbd>P</Kbd> for files, or <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>F</Kbd> for workspace text.
+  </Step>
+  <Step title="Switch modes without closing">
+    Press <Kbd>Tab</Kbd> (or click **Cmd**, **Files**, or **Text** at the top right of the input bar) to switch modes while preserving your query.
+  </Step>
+  <Step title="Execute or jump">
+    Use <Kbd>↑</Kbd> / <Kbd>↓</Kbd> to highlight an entry and press <Kbd>Enter</Kbd> to run the command or open the matched file/line. Press <Kbd>Esc</Kbd> to dismiss at any time.
+  </Step>
+</Steps>
+
+<Callout type="tip">
+  Press <Kbd>Ctrl</Kbd>+<Kbd>F</Kbd> when focused inside an open file or terminal tab to search locally within that active buffer rather than across the entire repository.
+</Callout>
+
+## Recovery if Workspace Won't Load
+
+If opening a massive monorepo or stale network path makes the sidebar sluggish or unresponsive:
+
+1. Enable **Restore window state** cautiously or open a clean folder directly via the titlebar **Space switcher**.
+2. Keep large generated artifacts (`node_modules`, `target`, `dist`) ignored by `.gitignore` and toggle **Settings → General → Show hidden files** off when you do not need dotfiles in the tree.
+3. Open **Settings → About → View logs** to inspect filesystem watcher errors if a path cannot be indexed.
+
+## 2-Minute Quickstart
+
+<Steps>
+  <Step title="Open a project folder and create a dedicated Space">
+    Open the top-left **Space switcher**, pick a workspace slot or click **New Space**, and select your repository root directory so tabs, file trees, and working directories remain cleanly isolated.
+  </Step>
+  <Step title="Verify language servers with Re-scan">
+    Open **Settings** (<Kbd>Ctrl</Kbd>+<Kbd>,</Kbd>) → **LSP** and click **Re-scan**. Confirm the languages used in your project display **Green** status dots (or click **Install** / **Set Path** as needed).
+  </Step>
+  <Step title="Launch the WebGL2 terminal and verify your shell">
+    Press <Kbd>Ctrl</Kbd>+<Kbd>{'`'}</Kbd> to open the integrated terminal and verify your shell prompt opens directly inside your Space's root folder.
+  </Step>
+  <Step title="Inspect commits or hardware metrics">
+    Click the **Git** tab at the bottom of the left sidebar to check source control status and branch graphs, or click the **Observatory** gauge icon in the top bar (or press <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>M</Kbd>) to inspect live hardware telemetry and benchmarks.
+  </Step>
+</Steps>

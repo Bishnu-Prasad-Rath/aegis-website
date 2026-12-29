@@ -1,0 +1,55 @@
+export const meta = {
+  title: 'Hardware Telemetry & Web Vitals',
+  description:
+    'Open AEGIS Observatory to track live CPU, RAM, and GPU usage sampled in Rust, and audit frontend Web Vitals using automatic localhost port detection.',
+  category: 'observatory',
+};
+
+**AEGIS Observatory** samples host CPU, memory, disk, network, and GPU telemetry natively in Rust while auditing frontend Web Vitals on local development servers. Open Observatory from the top-right gauge icon or via <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>M</Kbd> whenever you need to watch build/API resource consumption or verify Core Web Vitals without leaving your workspace.
+
+<DocImage
+  src="/screenshots/observatory.webp"
+  alt="AEGIS Observatory System Monitor displaying CPU cores, memory utilization, disk I/O, network throughput, and GPU telemetry"
+  caption="Real-time CPU, RAM, disk, network, and GPU telemetry inside AEGIS Observatory."
+/>
+
+## Opening Observatory
+
+You can launch Observatory from any open workspace in three ways:
+
+1. **Titlebar Icon:** Click the performance gauge icon (**Observatory**) in the top bar.
+2. **Keyboard Shortcut:** Press <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>M</Kbd>.
+3. **Command Palette or Settings:** Open Command Palette (<Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>P</Kbd>) and run **`Open AEGIS Observatory`**, or open **Settings (<Kbd>Ctrl</Kbd>+<Kbd>,</Kbd>) → About → Observatory**.
+
+## Hardware Telemetry
+
+Switch to the **System Monitor** sub-tab inside Observatory to watch your local machine under compile or API stress:
+
+- **CPU & Per-Core Load:** Live aggregate CPU usage and per-core thermal/utilization distribution sampled directly by the Rust backend with minimal overhead.
+- **Memory & Swap:** Real-time RAM footprint showing total committed memory across your OS and running toolchain processes (for instance, checking how much RAM your backend or Vite dev server consumes).
+- **Disk, Network & GPU:** Tracks loopback network throughput during local benchmarks alongside GPU memory and utilization metrics.
+
+## Web Vitals and Localhost Port Detection
+
+Switch to **Website Perf** inside Observatory to evaluate rendered UI responsiveness on your local dev server:
+
+<Steps>
+  <Step title="Start your frontend dev server inside AEGIS">
+    Open an integrated terminal (<Kbd>Ctrl</Kbd>+<Kbd>{'`'}</Kbd>) and start your dev server (e.g., `npm run dev` on port `5173`). AEGIS automatically scans terminal output for active `localhost` / `127.0.0.1` ports.
+  </Step>
+  <Step title="Or pin frontend_url in aegis.yml">
+    Optionally declare `frontend_url: "http://localhost:5173"` inside your workspace root [aegis.yml](/docs/load-testing) so Observatory always targets the right dev port on startup.
+  </Step>
+  <Step title="Inspect paint and layout metrics">
+    Review **LCP** (Largest Contentful Paint), **INP** (Interaction to Next Paint), and **CLS** (Cumulative Layout Shift) side-by-side with your backend load test runs.
+  </Step>
+</Steps>
+
+<Callout type="tip">
+  Need multi-phase API stress testing with virtual users from a CSV file? Continue to [Load Testing with aegis.yml & users.csv](/docs/load-testing).
+</Callout>
+
+## Telemetry Troubleshooting
+
+- **Localhost port not detected automatically:** Confirm your dev server prints its listening URL (such as `http://localhost:5173`) inside an integrated AEGIS terminal tab, or specify `frontend_url` directly inside `aegis.yml`.
+- **Missing GPU usage numbers on VMs/headless hosts:** Virtualized graphics adapters may not expose vendor performance counters; CPU and RAM metrics remain active directly via OS sysinfo calls.

@@ -1,0 +1,57 @@
+export const meta = {
+  title: 'Spaces & Multi-Project Isolation',
+  description:
+    'Keep every repository strictly separated with scoped file trees, open tabs, terminal working directories, Git state, and LSP sessions.',
+  category: 'core-workspace',
+};
+
+In traditional editors, switching between repositories in a single window either replaces your entire open context or mixes tabs and shells from unrelated codebases. **AEGIS Spaces** solve this by scoping each project into an isolated workspace slot inside the same native window.
+
+## How Space Isolation Works
+
+Each Space maintains its own independent state bundle:
+
+- **Workspace Root & File Explorer:** The directory tree and **Files / Text** search scope bind strictly to that Space's root path.
+- **Editor & Diff Tab Bar:** Switching from `Space 1` (e.g., your API service) to `Space 2` (e.g., your frontend app) preserves each Space's open files, cursor positions, and diff tabs cleanly without cluttering one global tab strip.
+- **Terminal Working Directory (`cwd`):** Every new shell tab opened inside a Space automatically spawns in that Space's project root (including native WSL login shells when opening a WSL directory on Windows).
+- **Source Control Badge & Commit Graph:** Switching Spaces immediately updates the Git sidebar changed-file counter, branch selector, and Commit Graph history to match the active repository.
+- **LSP Context:** Language server roots and project configuration (`Cargo.toml`, `tsconfig.json`, `pyproject.toml`, `*.csproj`) resolve cleanly per Space without cross-project diagnostic noise.
+
+## Creating and Switching Spaces
+
+<Steps>
+  <Step title="Open the Space switcher in the titlebar or Command Palette">
+    Click the **Space** dropdown (`Space 1`, `Space 2`, ...) in the top-left titlebar, or open the Command Palette (<Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>P</Kbd> or type `>`) to switch or create Spaces from the keyboard.
+  </Step>
+  <Step title="Create or assign a Space">
+    Click **New Space** (or switch to an unused Space slot) and choose the project folder for that Space.
+  </Step>
+  <Step title="Switch instantly without closing terminals">
+    Select any configured Space from the dropdown at any time. Your previous Space's active terminal processes stay alive in memory while the UI swaps cleanly to the target Space.
+  </Step>
+</Steps>
+
+<Callout type="note">
+  Because terminal PTYs remain managed by the Rust backend while inactive Spaces are hidden, long-running dev servers (`npm run dev`, `cargo watch`) in `Space 1` keep running cleanly while you edit or run tests in `Space 2`.
+</Callout>
+
+## Restoring Window State
+
+AEGIS can automatically reopen your last Space layout, open folders, and window dimensions on launch:
+
+<Steps>
+  <Step title="Open General settings">
+    Press <Kbd>Ctrl</Kbd>+<Kbd>,</Kbd> to open **Settings** on the **General** tab.
+  </Step>
+  <Step title="Toggle Restore window state">
+    Under **Explorer & Startup**, turn **Restore window state** **On** so AEGIS persists your active workspace and window geometry across restarts.
+  </Step>
+</Steps>
+
+## Recovering Stale Space State
+
+If a Space still points to a moved, deleted, or unmounted folder (for instance, after renaming a directory on disk or stopping a WSL distro):
+
+1. Open the **Space switcher** dropdown in the top-left titlebar.
+2. Re-bind the Space to the new directory via **Open Folder**, or close/remove the broken Space slot.
+3. If `Restore window state` repeatedly tries to reopen an unavailable network drive at startup, open a valid local folder once to overwrite the persisted startup root, or check **Settings → About → View logs** for path-resolution errors.
