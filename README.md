@@ -23,6 +23,12 @@ This repository contains the static-prerendered frontend, interactive download r
 - **Prerendering &amp; SEO/AEO:** Static SSR build (`scripts/prerender.mjs`) generating 16 static routes, image `sitemap.xml`, `robots.txt`, `llms.txt`, and `llms-full.txt`
 - **1-Click Release Resolver:** Live cross-platform installer links (Windows `.exe`/`.msi`, macOS `.dmg`, Linux `.AppImage`/`.deb`/`.rpm`) synced from [`AEGIS-releases`](https://github.com/Bishnu-Prasad-Rath/AEGIS-releases)
 
+## License
+
+The website source code and documentation in this repository are licensed under the [MIT License](./LICENSE).
+
+**Exceptions:** The **AEGIS Terminal** desktop application, compiled binaries, brand name, logos, and product screenshots remain proprietary — All Rights Reserved.
+
 ## Local Development
 
 ```bash
