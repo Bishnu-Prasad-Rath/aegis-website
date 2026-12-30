@@ -61,8 +61,16 @@ export function HeroSection() {
           </Link>
         </div>
 
-        <p className="mt-4 font-mono text-xs text-muted">
-          <span>{release.tag} for Windows, macOS &amp; Linux — Free, local-first — </span>
+        <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted">
+          <span>{release.tag} for Windows, macOS &amp; Linux — Free, local-first</span>
+          <span aria-hidden="true">·</span>
+          <a
+            href="#download"
+            className="text-secondary underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary outline-none focus-visible:ring-1 focus-visible:ring-accent rounded"
+          >
+            All platforms &amp; formats
+          </a>
+          <span aria-hidden="true">·</span>
           <Link
             to="/docs/installation#first-launch"
             className="text-secondary underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary outline-none focus-visible:ring-1 focus-visible:ring-accent rounded"

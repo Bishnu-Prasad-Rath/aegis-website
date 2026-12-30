@@ -1,6 +1,15 @@
 import { Link } from 'react-router-dom';
-import { DownloadButton } from '@/components/buttons/DownloadButton';
-import { PLATFORM_ORDER } from '@/data/release';
+import {
+  DownloadSplitButton,
+  PlatformIcon,
+} from '@/components/buttons/DownloadSplitButton';
+import { AegisMark } from '@/components/visual/AegisMark';
+import {
+  ASSET_META,
+  DOWNLOAD_COLUMNS,
+  formatAssetMeta,
+  sortAssets,
+} from '@/data/downloadDisplay';
 import { useLatestRelease } from '@/hooks/useLatestRelease';
 
 export function FinalCTASection() {
@@ -10,114 +19,118 @@ export function FinalCTASection() {
     <section
       id="download"
       aria-labelledby="download-heading"
-      className="border-t border-border/65 bg-aegis-band"
+      className="border-t border-border/65 bg-base"
     >
       <span id="get-aegis" className="sr-only" aria-hidden="true" />
-      <div className="mx-auto max-w-6xl px-6 py-24 xl:border-x xl:border-border/55">
-        <div
-          className="relative overflow-hidden rounded-2xl border border-border bg-surface/85 p-8 sm:p-12"
-          style={{ boxShadow: 'var(--stage-specular)' }}
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-aegis-grid"
-            style={{
-              WebkitMaskImage:
-                'radial-gradient(ellipse 75% 70% at 85% 0%, black 10%, transparent 75%)',
-              maskImage:
-                'radial-gradient(ellipse 75% 70% at 85% 0%, black 10%, transparent 75%)',
-            }}
-          />
-          <div className="relative flex flex-col justify-between gap-10 lg:flex-row lg:items-end">
-          <div>
-            <h2
-              id="download-heading"
-              className="text-3xl font-semibold tracking-tight text-primary sm:text-4xl"
-            >
-              Download AEGIS Terminal
-            </h2>
-            <p className="mt-3 max-w-lg text-base leading-relaxed text-secondary">
-              Self-contained native binaries for Windows, macOS, and Linux.
-              Local-first with zero telemetry and signed in-app auto-updates.
-            </p>
+      <div className="mx-auto max-w-6xl px-6 xl:border-x xl:border-border/55">
+        {/* Centered logo, headline, and split CTA */}
+        <div className="pt-16 pb-12 text-center sm:pt-20 sm:pb-14">
+          <div className="relative mx-auto flex h-24 w-24 items-center justify-center sm:h-28 sm:w-28">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-10 opacity-75"
+              style={{ backgroundImage: 'var(--stage-halo)' }}
+            />
+            <AegisMark className="relative h-24 w-24 sm:h-28 sm:w-28" />
           </div>
 
-          <div className="flex flex-col items-start gap-4 lg:items-end">
-            <div className="flex flex-wrap items-center gap-3">
-              <DownloadButton />
-              <Link
-                to="/docs/installation"
-                aria-label="Read the AEGIS Terminal installation guide"
-                className="inline-flex items-center justify-center rounded-md border border-primary/15 px-5 py-2.5 text-sm font-medium text-primary transition-colors duration-150 hover:bg-primary/[0.06] outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base"
-              >
-                Installation guide
-              </Link>
-            </div>
+          <h2
+            id="download-heading"
+            className="mt-5 text-4xl font-semibold tracking-[-0.035em] text-primary sm:text-5xl"
+          >
+            Switch to AEGIS
+          </h2>
 
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 font-mono text-xs text-muted lg:justify-end">
-              {PLATFORM_ORDER.map((platform, platformIdx) => {
-                const dl = release.downloads[platform];
-                return (
-                  <span key={platform} className="inline-flex flex-wrap items-center gap-1">
-                    {platformIdx > 0 && (
-                      <span className="mx-1.5 text-border" aria-hidden="true">
-                        ·
-                      </span>
-                    )}
-                    <span className="text-secondary">{dl.label}</span>
-                    <span>(</span>
-                    {dl.assets.map((asset, assetIdx) => (
-                      <span key={asset.id} className="inline-flex items-center gap-1">
-                        {assetIdx > 0 && <span aria-hidden="true">/</span>}
+          <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-secondary sm:text-[17px]">
+            Built for speed, performance, and simplicity. One native Rust binary
+            for macOS, Windows, and Linux.
+          </p>
+
+          <div className="mt-7 flex justify-center">
+            <DownloadSplitButton variant="default" align="center" />
+          </div>
+        </div>
+
+
+
+        {/* 3-column OS matrix with Terax-style subtle column separation hairlines */}
+        <div className="mx-auto grid max-w-5xl grid-cols-1 divide-y divide-border/50 border-y border-border/50 md:grid-cols-3 md:divide-x md:divide-y-0">
+          {DOWNLOAD_COLUMNS.map((platform) => {
+            const dl = release.downloads[platform];
+            const orderedAssets = sortAssets(dl.assets);
+
+            return (
+              <div
+                key={platform}
+                className="flex flex-col py-8 md:px-8 md:py-10 md:first:pl-4 md:last:pr-4"
+              >
+                <PlatformIcon os={platform} className="h-6 w-6 text-primary" />
+                <h3 className="mt-3.5 text-base font-semibold tracking-tight text-primary">
+                  {dl.label}
+                </h3>
+
+                <ul className="mt-4 space-y-1">
+                  {orderedAssets.map((asset) => {
+                    const label = ASSET_META[asset.id]?.label ?? asset.detail;
+                    return (
+                      <li key={asset.id}>
                         <a
                           href={asset.url}
-                          aria-label={`Download AEGIS Terminal for ${dl.label} (${asset.format})`}
+                          aria-label={
+                            'Download AEGIS Terminal for ' +
+                            dl.label +
+                            ' — ' +
+                            label
+                          }
                           target={asset.isDirectAsset ? undefined : '_blank'}
                           rel={
-                            asset.isDirectAsset ? undefined : 'noopener noreferrer'
+                            asset.isDirectAsset
+                              ? undefined
+                              : 'noopener noreferrer'
                           }
-                          className="rounded transition-colors hover:text-primary hover:underline underline-offset-4 outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                          className="group -mx-2 flex items-baseline justify-between gap-4 rounded-md px-2 py-1.5 transition-colors duration-150 hover:bg-primary/[0.04] outline-none focus-visible:ring-1 focus-visible:ring-accent"
                         >
-                          {asset.format}
+                          <span className="text-sm text-primary/85 transition-colors group-hover:text-primary">
+                            {label}
+                          </span>
+                          <span className="shrink-0 font-mono text-xs tabular-nums text-muted transition-colors group-hover:text-secondary">
+                            {formatAssetMeta(asset)}
+                          </span>
                         </a>
-                      </span>
-                    ))}
-                    <span>)</span>
-                  </span>
-                );
-              })}
-            </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
 
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-muted lg:justify-end">
-              <span>{release.tag} · Zero telemetry</span>
-              <span aria-hidden="true">·</span>
-              <Link
-                to="/docs/installation#first-launch"
-                className="rounded transition-colors hover:text-primary hover:underline underline-offset-4 outline-none focus-visible:ring-1 focus-visible:ring-accent"
-              >
-                First-launch guide (SmartScreen / Gatekeeper)
-              </Link>
-              <span aria-hidden="true">·</span>
-              <a
-                href={release.releasesUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded transition-colors hover:text-primary hover:underline underline-offset-4 outline-none focus-visible:ring-1 focus-visible:ring-accent"
-              >
-                Release notes
-              </a>
-              <span aria-hidden="true">·</span>
-              <a
-                href={release.issuesUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded transition-colors hover:text-primary hover:underline underline-offset-4 outline-none focus-visible:ring-1 focus-visible:ring-accent"
-              >
-                Report an issue
-              </a>
-            </div>
-            </div>
-          </div>
+        {/* Quiet bottom utility bar */}
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 py-7 text-xs text-muted">
+          <Link
+            to="/docs/installation"
+            className="rounded transition-colors hover:text-primary outline-none focus-visible:ring-1 focus-visible:ring-accent"
+          >
+            Installation guide
+          </Link>
+          <Link
+            to="/docs/installation#first-launch"
+            className="rounded transition-colors hover:text-primary outline-none focus-visible:ring-1 focus-visible:ring-accent"
+          >
+            SmartScreen &amp; Gatekeeper
+          </Link>
+          <span>
+            Version {release.version}.{' '}
+            <a
+              href={release.releasesUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary outline-none focus-visible:ring-1 focus-visible:ring-accent rounded"
+            >
+              Older releases on GitHub.
+            </a>
+          </span>
         </div>
       </div>
     </section>

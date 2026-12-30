@@ -2,6 +2,7 @@ import { type MouseEvent, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { AegisMark } from '@/components/visual/AegisMark';
+import { DownloadSplitButton } from '@/components/buttons/DownloadSplitButton';
 import { ThemeToggle } from '@/components/navigation/ThemeToggle';
 import { MobileMenu } from '@/components/navigation/MobileMenu';
 import { PRIMARY_NAV_LINKS } from '@/data/navigation';
@@ -122,13 +123,7 @@ export function Navbar() {
 
           <div className="flex items-center justify-end gap-2.5 lg:flex-1">
             <ThemeToggle />
-            <Link
-              to="/#download"
-              onClick={(e) => handleSectionNav(e, '#download')}
-              className="hidden sm:inline-flex items-center rounded-md btn-mono-primary px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base"
-            >
-              Download
-            </Link>
+            <DownloadSplitButton variant="compact" align="right" className="hidden sm:inline-flex" />
             <button
               type="button"
               aria-expanded={menuOpen}
