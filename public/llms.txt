@@ -18,7 +18,7 @@
 
 ## Primary Links
 
-- [Homepage](https://aegis-terminal.vercel.app/): Overview, Electron comparison, Git & Observatory showcases, technical FAQ, and OS-aware downloads.
-- [Full AI-Readable Manual (llms-full.txt)](https://aegis-terminal.vercel.app/llms-full.txt): Complete single-file technical documentation for AEGIS Terminal.
+- [Homepage](https://aegisterm.app/): Overview, Electron comparison, Git & Observatory showcases, technical FAQ, and OS-aware downloads.
+- [Full AI-Readable Manual (llms-full.txt)](https://aegisterm.app/llms-full.txt): Complete single-file technical documentation for AEGIS Terminal.
 - [GitHub Releases](https://github.com/Bishnu-Prasad-Rath/AEGIS-releases/releases): Standalone installers, changelogs, and release signatures.
-- [Documentation Home](https://aegis-terminal.vercel.app/docs): Full AEGIS Terminal user manual.
+- [Documentation Home](https://aegisterm.app/docs): Full AEGIS Terminal user manual.

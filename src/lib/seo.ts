@@ -28,6 +28,28 @@ export interface RouteSeoData {
   jsonLd: Record<string, unknown>[];
 }
 
+const BUILD_DATE = new Date().toISOString().split('T')[0];
+
+const AUTHOR_SCHEMA: Record<string, unknown> = {
+  '@type': 'Person',
+  '@id': `${SITE_URL}/#author`,
+  name: AUTHOR_NAME,
+  url: 'https://github.com/Bishnu-Prasad-Rath',
+  sameAs: ['https://github.com/Bishnu-Prasad-Rath'],
+};
+
+const PUBLISHER_SCHEMA: Record<string, unknown> = {
+  '@type': 'Organization',
+  '@id': `${SITE_URL}/#org`,
+  name: SITE_NAME,
+  url: `${SITE_URL}/`,
+  logo: {
+    '@type': 'ImageObject',
+    url: `${SITE_URL}/app-icon.png`,
+  },
+  sameAs: [RELEASES_REPO],
+};
+
 export function buildHomeSeo(version = FALLBACK_VERSION): RouteSeoData {
   const canonical = `${SITE_URL}/`;
   const ogImage = `${SITE_URL}${DEFAULT_OG_IMAGE}`;
@@ -35,16 +57,19 @@ export function buildHomeSeo(version = FALLBACK_VERSION): RouteSeoData {
   const websiteSchema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
     name: SITE_NAME,
     alternateName: ['AEGIS', 'AEGIS IDE', 'AEGIS Developer Environment'],
     url: canonical,
     description: DEFAULT_DESCRIPTION,
     inLanguage: 'en',
+    publisher: PUBLISHER_SCHEMA,
   };
 
   const softwareSchema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
+    '@id': `${SITE_URL}/#software`,
     name: SITE_NAME,
     alternateName: ['AEGIS', 'AEGIS IDE', 'AEGIS Lightweight Developer Environment'],
     applicationCategory: 'DeveloperApplication',
@@ -55,8 +80,15 @@ export function buildHomeSeo(version = FALLBACK_VERSION): RouteSeoData {
     description: DEFAULT_DESCRIPTION,
     keywords: DEFAULT_KEYWORDS,
     url: canonical,
+    image: ogImage,
     downloadUrl: `${RELEASES_REPO}/releases/latest`,
     installUrl: `${SITE_URL}/docs/installation`,
+    releaseNotes: `${RELEASES_REPO}/releases`,
+    softwareHelp: {
+      '@type': 'CreativeWork',
+      url: `${SITE_URL}/docs/introduction`,
+    },
+    sameAs: [RELEASES_REPO],
     isAccessibleForFree: true,
     screenshot: SHOWCASE_IMAGES.map((img) => ({
       '@type': 'ImageObject',
@@ -70,12 +102,10 @@ export function buildHomeSeo(version = FALLBACK_VERSION): RouteSeoData {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
     },
-    author: {
-      '@type': 'Person',
-      name: AUTHOR_NAME,
-      url: 'https://github.com/Bishnu-Prasad-Rath',
-    },
+    author: AUTHOR_SCHEMA,
+    publisher: PUBLISHER_SCHEMA,
     featureList: [
       'Lightweight Rust and Tauri v2 desktop architecture with zero Electron or bundled Chromium overhead',
       'Isolated per-project Spaces keeping file trees, open tabs, terminal working directories, and LSP sessions cleanly separated',
@@ -91,6 +121,7 @@ export function buildHomeSeo(version = FALLBACK_VERSION): RouteSeoData {
   const faqSchema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    '@id': `${SITE_URL}/#faq`,
     mainEntity: TECHNICAL_FAQ_ITEMS.map((item) => ({
       '@type': 'Question',
       name: item.question,
@@ -122,10 +153,11 @@ export function buildDocsSeo(params: {
   categoryTitle: string;
   isDocsRoot?: boolean;
 }): RouteSeoData {
-  const path = params.isDocsRoot ? '/docs' : `/docs/${params.slug}`;
-  const canonical = `${SITE_URL}${path}`;
+  // Always canonicalize /docs to /docs/introduction to prevent duplicate indexing
+  const canonicalPath = `/docs/${params.slug}`;
+  const canonical = `${SITE_URL}${canonicalPath}`;
   const ogImage = `${SITE_URL}${DEFAULT_OG_IMAGE}`;
-  const fullTitle = `${params.title} — ${SITE_NAME} Docs`;
+  const fullTitle = `${params.title} \u2014 ${SITE_NAME} Docs`;
 
   const techArticleSchema: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -135,21 +167,22 @@ export function buildDocsSeo(params: {
     articleSection: params.categoryTitle,
     inLanguage: 'en',
     url: canonical,
-    image: ogImage,
-    author: {
-      '@type': 'Person',
-      name: AUTHOR_NAME,
-      url: 'https://github.com/Bishnu-Prasad-Rath',
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonical,
     },
-    publisher: {
-      '@type': 'Organization',
-      name: SITE_NAME,
-      url: `${SITE_URL}/`,
+    dateModified: BUILD_DATE,
+    image: ogImage,
+    author: AUTHOR_SCHEMA,
+    publisher: PUBLISHER_SCHEMA,
+    about: {
+      '@id': `${SITE_URL}/#software`,
     },
     isPartOf: {
       '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
       name: `${SITE_NAME} Documentation`,
-      url: `${SITE_URL}/docs`,
+      url: `${SITE_URL}/docs/introduction`,
     },
   };
 
@@ -164,11 +197,11 @@ export function buildDocsSeo(params: {
       '@type': 'ListItem',
       position: 2,
       name: 'Documentation',
-      item: `${SITE_URL}/docs`,
+      item: `${SITE_URL}/docs/introduction`,
     },
   ];
 
-  if (!params.isDocsRoot) {
+  if (params.slug !== 'introduction') {
     breadcrumbItems.push({
       '@type': 'ListItem',
       position: 3,
@@ -190,7 +223,7 @@ export function buildDocsSeo(params: {
     canonical,
     ogType: 'article',
     ogImage,
-    ogImageAlt: `${params.title} — ${SITE_NAME} documentation`,
+    ogImageAlt: `${params.title} \u2014 ${SITE_NAME} documentation`,
     ogImageWidth: OG_IMAGE_WIDTH,
     ogImageHeight: OG_IMAGE_HEIGHT,
     jsonLd: [techArticleSchema, breadcrumbSchema],

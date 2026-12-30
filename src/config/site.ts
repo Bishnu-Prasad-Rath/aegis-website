@@ -5,7 +5,7 @@ interface ProcessEnvCarrier {
 const rawEnvUrl =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_SITE_URL) ||
   (globalThis as ProcessEnvCarrier).process?.env?.VITE_SITE_URL ||
-  'https://aegis-terminal.vercel.app';
+  'https://aegisterm.app';
 
 export const SITE_URL = rawEnvUrl.replace(/\/$/, '');
 export const SITE_NAME = 'AEGIS Terminal';
