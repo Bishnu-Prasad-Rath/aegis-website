@@ -71,7 +71,7 @@ export function PlatformIcon({
 
 interface DownloadSplitButtonProps {
   variant?: 'default' | 'compact';
-  align?: 'center' | 'right';
+  align?: 'left' | 'center' | 'right';
   className?: string;
 }
 
@@ -182,7 +182,7 @@ export function DownloadSplitButton({
           aria-label="All AEGIS Terminal downloads"
           className={cn(
             'absolute top-full z-50 mt-2.5 w-72 rounded-xl border border-border bg-surface p-2 text-left shadow-2xl',
-            align === 'right' ? 'right-0' : 'left-1/2 -translate-x-1/2'
+            align === 'right' ? 'right-0' : align === 'left' ? 'left-0' : 'left-1/2 -translate-x-1/2'
           )}
         >
           {DOWNLOAD_COLUMNS.map((platform, idx) => {

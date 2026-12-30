@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { DownloadButton } from '@/components/buttons/DownloadButton';
+import { DownloadSplitButton } from '@/components/buttons/DownloadSplitButton';
 import { ProductStage } from '@/components/visual/ProductStage';
 import { useLatestRelease } from '@/hooks/useLatestRelease';
 
@@ -51,7 +51,7 @@ export function HeroSection() {
         </p>
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <DownloadButton />
+          <DownloadSplitButton align="left" />
           <Link
             to="/docs/introduction"
             aria-label="Read the AEGIS Terminal documentation"

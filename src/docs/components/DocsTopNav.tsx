@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Download, Menu, Search } from 'lucide-react';
+import { Menu, Search } from 'lucide-react';
 import { AegisMark } from '@/components/visual/AegisMark';
+import { DownloadSplitButton } from '@/components/buttons/DownloadSplitButton';
 import { ThemeToggle } from '@/components/navigation/ThemeToggle';
 
 interface DocsTopNavProps {
@@ -57,13 +58,7 @@ export function DocsTopNav({ onOpenMenu, onOpenSearch }: DocsTopNavProps) {
             Main Site
           </Link>
 
-          <Link
-            to="/#download"
-            className="flex items-center gap-2 rounded-md btn-mono-primary px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 outline-none focus-visible:ring-1 focus-visible:ring-accent"
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Download</span>
-          </Link>
+          <DownloadSplitButton variant="compact" align="right" />
           <ThemeToggle />
         </div>
       </nav>
