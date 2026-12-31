@@ -25,10 +25,15 @@ export interface RouteSeoData {
   ogImageAlt?: string;
   ogImageWidth: number;
   ogImageHeight: number;
+  robots?: string;
+  omitCanonical?: boolean;
   jsonLd: Record<string, unknown>[];
 }
 
 const BUILD_DATE = new Date().toISOString().split('T')[0];
+
+// Add verified profile URLs here as you create them (YouTube, X, Bluesky, Discord, AlternativeTo)
+const ENTITY_SAME_AS: string[] = [RELEASES_REPO];
 
 const AUTHOR_SCHEMA: Record<string, unknown> = {
   '@type': 'Person',
@@ -47,7 +52,7 @@ const PUBLISHER_SCHEMA: Record<string, unknown> = {
     '@type': 'ImageObject',
     url: `${SITE_URL}/app-icon.png`,
   },
-  sameAs: [RELEASES_REPO],
+  sameAs: ENTITY_SAME_AS,
 };
 
 export function buildHomeSeo(version = FALLBACK_VERSION): RouteSeoData {
@@ -77,6 +82,7 @@ export function buildHomeSeo(version = FALLBACK_VERSION): RouteSeoData {
     operatingSystem: 'Windows 10, Windows 11, macOS, Linux',
     softwareRequirements: 'WebView2 (Windows) or WebKit (macOS, Linux)',
     softwareVersion: version,
+    dateModified: BUILD_DATE,
     description: DEFAULT_DESCRIPTION,
     keywords: DEFAULT_KEYWORDS,
     url: canonical,
@@ -88,7 +94,7 @@ export function buildHomeSeo(version = FALLBACK_VERSION): RouteSeoData {
       '@type': 'CreativeWork',
       url: `${SITE_URL}/docs/introduction`,
     },
-    sameAs: [RELEASES_REPO],
+    sameAs: ENTITY_SAME_AS,
     isAccessibleForFree: true,
     screenshot: SHOWCASE_IMAGES.map((img) => ({
       '@type': 'ImageObject',
@@ -181,8 +187,6 @@ export function buildDocsSeo(params: {
     isPartOf: {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
-      name: `${SITE_NAME} Documentation`,
-      url: `${SITE_URL}/docs/introduction`,
     },
   };
 

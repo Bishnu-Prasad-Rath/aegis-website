@@ -12,14 +12,18 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string): vo
   tag.setAttribute('content', content);
 }
 
-function upsertCanonical(href: string): void {
-  let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-  if (!link) {
-    link = document.createElement('link');
-    link.setAttribute('rel', 'canonical');
+function upsertCanonical(href?: string, omit = false): void {
+  const existing = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (omit || !href) {
+    existing?.remove();
+    return;
+  }
+  const link = existing ?? document.createElement('link');
+  link.setAttribute('rel', 'canonical');
+  link.setAttribute('href', href);
+  if (!existing) {
     document.head.appendChild(link);
   }
-  link.setAttribute('href', href);
 }
 
 function upsertJsonLd(schemas: Record<string, unknown>[]): void {
@@ -39,7 +43,8 @@ export function SeoHead(seo: RouteSeoData) {
 
   useEffect(() => {
     document.title = seo.title;
-    upsertCanonical(seo.canonical);
+    upsertCanonical(seo.canonical, Boolean(seo.omitCanonical));
+    upsertMeta('name', 'robots', seo.robots ?? 'index, follow');
 
     upsertMeta('name', 'description', seo.description);
     if (seo.keywords) {
@@ -68,6 +73,8 @@ export function SeoHead(seo: RouteSeoData) {
     seo.description,
     seo.keywords,
     seo.canonical,
+    seo.omitCanonical,
+    seo.robots,
     seo.ogType,
     seo.ogImage,
     imageAlt,

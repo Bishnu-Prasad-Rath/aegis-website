@@ -19,6 +19,8 @@ export function NotFound() {
         title={`404 — Page Not Found | ${SITE_NAME}`}
         description="The requested AEGIS Terminal page or documentation guide was not found."
         canonical={`${SITE_URL}/`}
+        robots="noindex, follow"
+        omitCanonical
         ogType="website"
         ogImage={`${SITE_URL}${DEFAULT_OG_IMAGE}`}
         ogImageAlt={DEFAULT_OG_ALT}

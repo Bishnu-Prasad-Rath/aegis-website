@@ -97,6 +97,8 @@ export function render(url: string): ServerRenderResult {
       ogImageAlt: DEFAULT_OG_ALT,
       ogImageWidth: OG_IMAGE_WIDTH,
       ogImageHeight: OG_IMAGE_HEIGHT,
+      robots: 'noindex, follow',
+      omitCanonical: true,
       jsonLd: [],
     },
     robots: 'noindex, follow',
