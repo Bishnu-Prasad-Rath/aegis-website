@@ -1,7 +1,7 @@
 <div align="center">
   <h1>AEGIS Terminal — Website &amp; Documentation</h1>
   <p>
-    Official marketing site and documentation hub for <strong>AEGIS Terminal</strong> — a native Rust &amp; Tauri v2 developer workspace.
+    Official site and documentation hub for <strong>AEGIS Terminal</strong> — a native Rust &amp; Tauri v2 developer workspace.
   </p>
   <p>
     <a href="https://aegis-website-bay.vercel.app"><strong>Live Site</strong></a> ·
