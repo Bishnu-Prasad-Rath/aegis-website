@@ -72,7 +72,7 @@ export const REPO_URLS = {
   author: `https://github.com/${GITHUB_OWNER}`,
 } as const;
 
-export const FALLBACK_VERSION = '0.1.4';
+export const FALLBACK_VERSION = '1.0.0';
 export const PLATFORM_ORDER: PlatformOS[] = ['windows', 'macos', 'linux'];
 
 export const PLATFORM_LABELS: Record<PlatformOS, string> = {
@@ -145,7 +145,6 @@ export function buildReleaseInfo(
       : { url: releaseUrl, isDirectAsset: false };
 
   const macArm64 = resolveUrl(mac?.arm64 ?? mac?.universal, releaseUrl);
-  const macIntel = resolveUrl(mac?.x64 ?? mac?.universal, releaseUrl);
   const macPrimaryUrl =
     mac?.arm64?.url?.trim() ??
     mac?.universal?.url?.trim() ??
@@ -213,14 +212,6 @@ export function buildReleaseInfo(
             url: macArm64.url,
             sizeBytes: macArm64.sizeBytes,
             isDirectAsset: macArm64.isDirectAsset,
-          },
-          {
-            id: 'mac-intel',
-            format: 'Intel .dmg',
-            detail: 'macOS Intel Disk Image',
-            url: macIntel.url,
-            sizeBytes: macIntel.sizeBytes,
-            isDirectAsset: macIntel.isDirectAsset,
           },
         ],
       },
